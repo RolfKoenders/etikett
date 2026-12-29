@@ -2,6 +2,7 @@
 
 #include "label.h"
 
+#include <QDateTime>
 #include <QHash>
 #include <QObject>
 #include <QTimer>
@@ -21,6 +22,9 @@ class Library : public QObject {
     Q_PROPERTY(QVariantList templates READ templates NOTIFY templatesChanged)
     // The set that was added last, until it has been shown.
     Q_PROPERTY(QString arrived READ arrived NOTIFY arrivedChanged)
+    // Labels in the desktop's trash, the last one first: id (the file's name in
+    // there), name, length, width, changed (when it was deleted), stamp.
+    Q_PROPERTY(QVariantList deleted READ deleted NOTIFY changed)
     Q_PROPERTY(bool canRestore READ canRestore NOTIFY changed)
     // The name of what restore() brings back.
     Q_PROPERTY(QString removedName READ removedName NOTIFY changed)
@@ -33,11 +37,13 @@ public:
     QVariantList labels() const { return m_labels; }
     QVariantList templates() const;
     QString arrived() const { return m_arrived; }
+    QVariantList deleted() const { return m_deleted; }
     bool canRestore() const { return !m_removed.isEmpty(); }
     QString removedName() const { return m_removed.isEmpty() ? QString() : m_removed.last().name; }
     QString error() const { return m_error; }
 
     static QString defaultDirectory();
+    static QString trashedPath(const QString &id);
     struct Starter {
         QString group;
         QString name;
@@ -71,7 +77,10 @@ public:
     Q_INVOKABLE void duplicate(const QString &id);
     Q_INVOKABLE void remove(const QString &id);
     Q_INVOKABLE void removeSet(const QString &id);
+    // The last one deleted since the app opened.
     Q_INVOKABLE void restore();
+    // Any of those in the trash.
+    Q_INVOKABLE bool putBack(const QString &id);
     Q_INVOKABLE void save();
     void retranslate() { emit templatesChanged(); }
 
@@ -86,6 +95,8 @@ private:
     bool importLabel(Label label);
     bool trash(const QString &path, const QString &name);
     void refreshSets();
+    bool refreshDeleted();
+    bool takeBack(const QString &inTrash, const QString &path);
 
     Editor *m_editor;
     QString m_directory;
@@ -100,4 +111,7 @@ private:
         QString name;
     };
     QVector<Removed> m_removed;
+    QVariantList m_deleted;
+    QHash<QString, QString> m_cameFrom;
+    QDateTime m_trashChanged;
 };

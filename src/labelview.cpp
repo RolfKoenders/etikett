@@ -121,6 +121,8 @@ QImage EtikettImages::requestImage(const QString &id, QSize *size, const QSize &
             image = picture(set.labels[index], 2);
     } else if (parts.value(0) == "label") {
         image = picture(Label::fromFile(m_directory + '/' + parts.value(1) + ".etikett"), 2);
+    } else if (parts.value(0) == "deleted") {
+        image = picture(Label::fromFile(Library::trashedPath(parts.value(1))), 2);
     }
     if (size)
         *size = image.size();

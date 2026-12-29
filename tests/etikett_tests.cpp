@@ -1402,6 +1402,47 @@ private slots:
         QVERIFY(!library.canRestore());
     }
 
+    void whatWasDeletedComesBackLater() {
+        QTemporaryDir dir;
+        QString soup;
+        {
+            Editor editor;
+            Library library(&editor, dir.path());
+            for (const char *text : {"Soup", "Beans"}) {
+                editor.newLabel();
+                editor.add("text", {{"text", text}});
+                library.save();
+            }
+            soup = library.find("Soup");
+            library.remove(soup);
+            QCOMPARE(library.deleted().size(), 1);
+        }
+        // Another day: nothing to undo, and still there.
+        Editor editor;
+        Library library(&editor, dir.path());
+        QVERIFY(!library.canRestore());
+        QCOMPARE(library.deleted().size(), 1); // and none of another folder's
+        const QVariantMap gone = library.deleted().first().toMap();
+        QCOMPARE(gone["name"].toString(), QString("Soup"));
+        EtikettImages images(dir.path());
+        QVERIFY(!images.requestImage("deleted/" + gone["id"].toString() + "?1", nullptr, {}).isNull());
+        QVERIFY(library.putBack(gone["id"].toString()));
+        QCOMPARE(library.find("Soup"), soup);
+        QVERIFY(library.deleted().isEmpty());
+        QVERIFY(!library.putBack(gone["id"].toString()));
+        // One that is put back from the list is no longer there to undo, nor is
+        // one that went when the trash was emptied.
+        library.remove(soup);
+        library.putBack(library.deleted().first().toMap()["id"].toString());
+        QVERIFY(!library.canRestore());
+        library.remove(soup);
+        const QString id = library.deleted().first().toMap()["id"].toString();
+        QVERIFY(QFile::remove(Library::trashedPath(id)));
+        QVERIFY(QFile::remove(QFileInfo(Library::trashedPath(id)).path() + "/../info/" + id + ".trashinfo"));
+        library.refresh();
+        QVERIFY(library.deleted().isEmpty() && !library.canRestore());
+    }
+
     void openingAFileTwiceMakesOneCopy() {
         QTemporaryDir dir, elsewhere;
         Editor editor;
@@ -1872,6 +1913,25 @@ private slots:
         QVERIFY(note->isVisible());
         w.press(Qt::Key_Z, Qt::ControlModifier);
         QCOMPARE(w.app.library.labels().size(), 3);
+        // A deleted one is at the end of the page, and Enter puts it back.
+        w.press(Qt::Key_Delete);
+        const int all = page->property("count").toInt();
+        page->setProperty("filter", "-");
+        QCOMPARE(page->property("count").toInt(), 1);
+        QTest::qWait(300);
+        w.shot("library-deleted");
+        page->setProperty("filter", "");
+        page->setProperty("current", all - 1);
+        QTest::qWait(300);
+        w.shot("library-deleted-end");
+        w.press(Qt::Key_Return);
+        QVERIFY(page->isVisible());
+        QCOMPARE(w.app.library.labels().size(), 3);
+        QVERIFY(w.app.library.deleted().isEmpty());
+        QVERIFY(note->isVisible() && !undo->isVisible());
+        QTest::qWait(300);
+        w.shot("library-back");
+        page->setProperty("current", 0);
         // From one group into the next, with the card in view.
         w.press(Qt::Key_Right);
         QCOMPARE(current(), 1);

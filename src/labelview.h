@@ -35,7 +35,7 @@ private:
     double m_corner = 10;
 };
 
-// Pictures for the window: image://etikett/label/<id>?<stamp>,
+// Pictures for the window: image://etikett/label/<id>?<stamp>, and deleted/<id>?<stamp>,
 // image://etikett/template/<index>?<language>, image://etikett/symbol/<name>/<color>.
 class EtikettImages : public QQuickImageProvider {
 public:

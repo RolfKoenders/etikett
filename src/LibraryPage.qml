@@ -12,6 +12,7 @@ Rectangle {
     // Everything, only one's own labels, one group of templates, or one set.
     property string filter: ""
     readonly property string own: "*"
+    readonly property string gone: "-"
     // A set goes by its id, since it may be called what a group is called.
     readonly property var groups: {
         const all = []
@@ -21,42 +22,58 @@ Rectangle {
         return all
     }
     readonly property var labels: filter && filter !== own ? [] : library.labels.filter(l => (l.name || "").toLowerCase().includes(wanted))
-    readonly property var templates: filter === own ? []
+    readonly property var deleted: filter && filter !== gone ? [] : library.deleted.filter(l => (l.name || "").toLowerCase().includes(wanted))
+    readonly property var templates: filter === own || filter === gone ? []
         : library.templates.filter(t => (!filter || (t.set || t.group) === filter) && (t.name + " " + t.group).toLowerCase().includes(wanted))
     // The labels and then each group, with where its cards start.
     readonly property var sections: {
-        const all = labels.length ? [{ title: qsTr("Your labels"), from: 0, items: labels, own: true, set: "" }] : []
+        const all = labels.length ? [{ title: qsTr("Your labels"), from: 0, items: labels, own: true, gone: false, set: "" }] : []
         let from = labels.length
         for (const group of groups) {
             const items = templates.filter(t => (t.set || t.group) === group.key)
             if (items.length)
-                all.push({ title: group.text, from: from, items: items, own: false, set: group.set })
+                all.push({ title: group.text, from: from, items: items, own: false, gone: false, set: group.set })
             from += items.length
         }
+        if (deleted.length)
+            all.push({ title: qsTr("Recently deleted"), from: from, items: deleted, own: false, gone: true, set: "" })
         return all
     }
-    readonly property int count: labels.length + templates.length
+    readonly property int count: labels.length + templates.length + deleted.length
     property int current: 0
     // Deleting asks nothing, so it says what happened and how to take it back.
     property bool noted: false
+    // The label that was put back, until something else happens.
+    property string back: ""
     Connections {
         target: library
-        function onChanged() { page.noted = page.noted && library.canRestore }
+        function onChanged() {
+            page.noted = page.noted && library.canRestore
+            if (page.filter === page.gone && !library.deleted.length)
+                page.filter = ""
+        }
     }
     function remove(id) {
         library.remove(id)
+        back = ""
         noted = library.canRestore
     }
     function removeSet(id) {
         filter = ""
         library.removeSet(id)
+        back = ""
         noted = library.canRestore
+    }
+    function putBack(label) {
+        noted = false
+        back = library.putBack(label.id) ? label.name || qsTr("Untitled") : ""
     }
     readonly property int across: Math.max(2, Math.floor((width - 64 + 16) / 236))
     readonly property real cardWidth: Math.floor((width - 64 - (across - 1) * 16) / across)
 
     function show() {
         library.refresh()
+        back = ""
         search.text = ""
         filter = ""
         current = 0
@@ -65,6 +82,8 @@ Rectangle {
     }
     function takeFocus() { search.forceActiveFocus() }
     function pick(index) {
+        if (index >= labels.length + templates.length && index < count)
+            return putBack(deleted[index - labels.length - templates.length])
         if (index < labels.length)
             library.open(labels[index].id)
         else if (index < count)
@@ -135,6 +154,7 @@ Rectangle {
         property var info
         property string picture
         property bool own: false
+        property bool gone: false
         readonly property bool chosen: page.current === place
         onChosenChanged: if (chosen && page.visible) page.reveal(card)
         width: page.cardWidth
@@ -158,7 +178,7 @@ Rectangle {
                 asynchronous: true
                 smooth: true
                 mipmap: true
-                opacity: status === Image.Ready ? 1 : 0
+                opacity: status === Image.Ready ? card.gone && !hover.hovered ? 0.5 : 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 120 } }
             }
             Row {
@@ -169,6 +189,16 @@ Rectangle {
                 visible: card.own && hover.hovered
                 Btn { glyph: "copy"; hint: qsTr("Duplicate"); keys: "Ctrl+D"; focusPolicy: Qt.NoFocus; onClicked: library.duplicate(card.info.id) }
                 Btn { danger: true; glyph: "trash"; hint: qsTr("Move to the trash"); keys: "Del"; focusPolicy: Qt.NoFocus; onClicked: page.remove(card.info.id) }
+            }
+            Btn {
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 6
+                visible: card.gone && (hover.hovered || card.chosen)
+                glyph: "undo-2"
+                text: qsTr("Put back")
+                focusPolicy: Qt.NoFocus
+                onClicked: page.putBack(card.info)
             }
         }
         RowLayout {
@@ -216,7 +246,8 @@ Rectangle {
             Layout.bottomMargin: 14
             spacing: 6
             Repeater {
-                model: [{ key: "", text: qsTr("All") }].concat(library.labels.length ? [{ key: page.own, text: qsTr("Your labels") }] : [], page.groups)
+                model: [{ key: "", text: qsTr("All") }].concat(library.labels.length ? [{ key: page.own, text: qsTr("Your labels") }] : [], page.groups,
+                    library.deleted.length ? [{ key: page.gone, text: qsTr("Recently deleted") }] : [])
                 Chip {
                     required property int index
                     required property var modelData
@@ -255,9 +286,11 @@ Rectangle {
                             width: parent.width
                             height: 20
                             spacing: 8
+                            Glyph { visible: section.modelData.gone; anchors.verticalCenter: parent.verticalCenter; name: "trash"; size: 13; color: Ui.dim }
                             Glyph { visible: section.modelData.set !== ""; anchors.verticalCenter: parent.verticalCenter; name: "layers"; size: 13; color: Ui.dim }
                             Txt { width: Math.min(implicitWidth, parent.width - 60); anchors.verticalCenter: parent.verticalCenter; text: section.modelData.title; color: Ui.dim; elide: Text.ElideRight }
                             Btn { objectName: section.modelData.set ? "removeSet" : ""; visible: section.modelData.set !== ""; implicitHeight: 24; anchors.verticalCenter: parent.verticalCenter; quiet: true; danger: true; glyph: "trash"; glyphSize: 13; hint: qsTr("Remove this set"); focusPolicy: Qt.NoFocus; onClicked: page.removeSet(section.modelData.set) }
+                            Txt { visible: section.modelData.gone; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Until you empty the trash"); color: Ui.dim; font.pixelSize: Ui.small }
                         }
                         Flow {
                             width: parent.width
@@ -270,7 +303,9 @@ Rectangle {
                                     place: section.modelData.from + index
                                     info: modelData
                                     own: section.modelData.own
+                                    gone: section.modelData.gone
                                     picture: own ? "image://etikett/label/" + modelData.id + "?" + modelData.stamp
+                                                 : gone ? "image://etikett/deleted/" + encodeURIComponent(modelData.id) + "?" + modelData.stamp
                                                  : modelData.set ? "image://etikett/set/" + modelData.set + "/" + modelData.index + "?" + modelData.stamp
                                                  : "image://etikett/template/" + modelData.index + "?" + translator.language
                                 }
@@ -289,7 +324,7 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 20
-        visible: page.noted
+        visible: page.noted || page.back !== ""
         width: Math.min(parent.width - 64, removedRow.implicitWidth + 24)
         height: 48
         radius: Ui.radius
@@ -303,10 +338,10 @@ Rectangle {
             anchors.leftMargin: 16
             anchors.rightMargin: 8
             spacing: 12
-            Glyph { name: "trash"; color: Ui.dim }
-            Txt { objectName: "removedText"; Layout.fillWidth: true; text: qsTr("“%1” is in the trash").arg(library.removedName || qsTr("Untitled")); elide: Text.ElideRight }
-            Btn { objectName: "undoDelete"; primary: true; glyph: "undo-2"; text: qsTr("Undo"); hint: qsTr("Undo"); keys: "Ctrl+Z"; focusPolicy: Qt.NoFocus; onClicked: library.restore() }
-            Btn { quiet: true; glyph: "x"; hint: qsTr("Dismiss"); focusPolicy: Qt.NoFocus; onClicked: page.noted = false }
+            Glyph { name: page.noted ? "trash" : "check"; color: Ui.dim }
+            Txt { objectName: "removedText"; Layout.fillWidth: true; text: page.noted ? qsTr("“%1” is in the trash").arg(library.removedName || qsTr("Untitled")) : qsTr("“%1” is back in your labels").arg(page.back); elide: Text.ElideRight }
+            Btn { objectName: "undoDelete"; visible: page.noted; primary: true; glyph: "undo-2"; text: qsTr("Undo"); hint: qsTr("Undo"); keys: "Ctrl+Z"; focusPolicy: Qt.NoFocus; onClicked: library.restore() }
+            Btn { quiet: true; glyph: "x"; hint: qsTr("Dismiss"); focusPolicy: Qt.NoFocus; onClicked: { page.noted = false; page.back = "" } }
         }
     }
 }

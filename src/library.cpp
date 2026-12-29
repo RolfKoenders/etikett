@@ -66,10 +66,64 @@ void Library::refresh() {
                                   {"changed", file.lastModified()}, {"stamp", stamp}, {"password", label.hasPassword()}, {"rows", label.rows.size()}};
     }
     refreshSets();
-    if (labels != m_labels) {
+    if (refreshDeleted() || labels != m_labels) {
         m_labels = labels;
         emit changed();
     }
+}
+
+// The home trash of the desktop, as freedesktop.org describes it.
+static QString trashDirectory() {
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/Trash";
+}
+
+QString Library::trashedPath(const QString &id) {
+    return trashDirectory() + "/files/" + QString(id).replace('/', '_');
+}
+
+bool Library::refreshDeleted() {
+    // This runs with every save, and a trash can be large.
+    const QDateTime trashChanged = QFileInfo(trashDirectory() + "/info").lastModified();
+    if (trashChanged.isValid() && trashChanged == m_trashChanged)
+        return false;
+    // A second change right after this one can bear the same time.
+    m_trashChanged = trashChanged.msecsTo(QDateTime::currentDateTime()) > 1000 ? trashChanged : QDateTime();
+    const QString home = QFileInfo(m_directory).canonicalFilePath();
+    QVariantList deleted;
+    m_cameFrom.clear();
+    for (const QFileInfo &note : QDir(trashDirectory() + "/info").entryInfoList({"*.etikett*.trashinfo"}, QDir::Files)) {
+        QFile file(note.filePath());
+        if (!file.open(QIODevice::ReadOnly))
+            continue;
+        QString path;
+        QDateTime when;
+        for (const QByteArray &line : file.readAll().split('\n')) {
+            if (line.startsWith("Path="))
+                path = QUrl::fromPercentEncoding(line.mid(5).trimmed());
+            else if (line.startsWith("DeletionDate="))
+                when = QDateTime::fromString(QString::fromLatin1(line.mid(13).trimmed()), Qt::ISODate);
+        }
+        // Only what was a label here: not a set, and not a file from elsewhere.
+        if (!path.endsWith(".etikett") || QFileInfo(QFileInfo(path).path()).canonicalFilePath() != home)
+            continue;
+        const QString id = note.completeBaseName();
+        QString error;
+        const Label label = Label::fromFile(trashedPath(id), &error);
+        if (!error.isEmpty())
+            continue;
+        m_cameFrom.insert(id, path);
+        deleted << QVariantMap{{"id", id}, {"name", label.name}, {"length", label.length}, {"width", label.width},
+                               {"changed", when}, {"stamp", when.toMSecsSinceEpoch()}};
+    }
+    std::stable_sort(deleted.begin(), deleted.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap()["stamp"].toLongLong() > b.toMap()["stamp"].toLongLong();
+    });
+    // The trash may have been emptied, or a label put back from there.
+    const auto gone = m_removed.removeIf([](const Removed &removed) { return !QFile::exists(removed.inTrash); });
+    if (deleted == m_deleted)
+        return gone > 0;
+    m_deleted = deleted;
+    return true;
 }
 
 QString Library::setPath(const QString &labelDirectory, const QString &id) {
@@ -276,13 +330,26 @@ void Library::restore() {
     if (m_removed.isEmpty())
         return;
     const Removed last = m_removed.takeLast();
-    if (!QFile::rename(last.inTrash, last.path))
-        setError(tr("Can't take it back out of the trash"));
-    // The note the trash keeps about where it came from.
-    const QFileInfo gone(last.inTrash);
-    QFile::remove(gone.dir().absolutePath() + "/../info/" + gone.fileName() + ".trashinfo");
+    takeBack(last.inTrash, last.path);
     refresh();
     emit changed();
+}
+
+bool Library::putBack(const QString &id) {
+    const bool back = m_cameFrom.contains(id) && takeBack(trashedPath(id), m_cameFrom[id]);
+    refresh();
+    return back;
+}
+
+bool Library::takeBack(const QString &inTrash, const QString &path) {
+    if (!QFile::rename(inTrash, path)) {
+        setError(tr("Can't take it back out of the trash"));
+        return false;
+    }
+    // The note the trash keeps about where it came from.
+    const QFileInfo gone(inTrash);
+    QFile::remove(gone.dir().absolutePath() + "/../info/" + gone.fileName() + ".trashinfo");
+    return true;
 }
 
 void Library::duplicate(const QString &id) {

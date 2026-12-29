@@ -306,6 +306,7 @@
   "Prints once the printer is connected": "Prints once the printer is connected",
   "Projector": "Projector",
   "Property of": "Property of",
+  "Put back": "Put back",
   "Put it on the label": "Put it on the label",
   "Put your labels in one file, for someone else": "Put your labels in one file, for someone else",
   "QR code": "QR code",
@@ -314,6 +315,7 @@
   "Rack unit": "Rack unit",
   "Ready": "Ready",
   "Ready to print": "Ready to print",
+  "Recently deleted": "Recently deleted",
   "Rectangle": "Rectangle",
   "Redo": "Redo",
   "Remote": "Remote",
@@ -448,6 +450,7 @@
   "Unknown symbol": "Unknown symbol",
   "Unlock": "Unlock",
   "Unnamed set": "Unnamed set",
+  "Until you empty the trash": "Until you empty the trash",
   "Untitled": "Untitled",
   "Use a table": "Use a table",
   "Use by": "Use by",
@@ -496,5 +499,6 @@
   "stainless": "stainless",
   "with a meal": "with a meal",
   "¼ W, 1%, 50 pieces": "¼ W, 1%, 50 pieces",
+  "“%1” is back in your labels": "“%1” is back in your labels",
   "“%1” is in the trash": "“%1” is in the trash"
 }

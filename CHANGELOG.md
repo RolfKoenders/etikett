@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The library shows the labels you deleted, and puts them back, until you empty the trash.
+
 ## 0.1.0
 
 The first release.

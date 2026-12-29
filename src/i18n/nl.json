@@ -306,6 +306,7 @@
   "Prints once the printer is connected": "Print zodra de printer verbonden is",
   "Projector": "Beamer",
   "Property of": "Eigendom van",
+  "Put back": "Terugzetten",
   "Put it on the label": "Op het label zetten",
   "Put your labels in one file, for someone else": "Je labels in één bestand zetten, voor iemand anders",
   "QR code": "QR-code",
@@ -314,6 +315,7 @@
   "Rack unit": "Plek in het rack",
   "Ready": "Klaar",
   "Ready to print": "Klaar om te printen",
+  "Recently deleted": "Onlangs verwijderd",
   "Rectangle": "Rechthoek",
   "Redo": "Opnieuw",
   "Remote": "Afstandsbediening",
@@ -448,6 +450,7 @@
   "Unknown symbol": "Onbekend symbool",
   "Unlock": "Losmaken",
   "Unnamed set": "Naamloze set",
+  "Until you empty the trash": "Tot je de prullenbak leegt",
   "Untitled": "Naamloos",
   "Use a table": "Tabel gebruiken",
   "Use by": "Op voor",
@@ -496,5 +499,6 @@
   "stainless": "rvs",
   "with a meal": "bij het eten",
   "¼ W, 1%, 50 pieces": "¼ W, 1%, 50 stuks",
+  "“%1” is back in your labels": "“%1” staat weer bij jouw labels",
   "“%1” is in the trash": "“%1” ligt in de prullenbak"
 }
