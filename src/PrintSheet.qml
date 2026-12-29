@@ -73,6 +73,14 @@ Sheet {
             onPicked: value => printer.density = value
         }
     }
+    Txt {
+        Layout.fillWidth: true
+        Layout.topMargin: -4
+        wrapMode: Text.Wrap
+        font.pixelSize: 12
+        color: Ui.dim
+        text: qsTr("How black it prints. Go lighter when small codes or fine lines run together.")
+    }
     RowLayout {
         Layout.fillWidth: true
         spacing: 10
