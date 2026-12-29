@@ -86,7 +86,7 @@ Sheet {
         Segments {
             Layout.fillWidth: true
             value: printer.autoOff
-            options: [5, 10, 20, 30, 60].concat([5, 10, 20, 30, 60].includes(printer.autoOff) ? [] : [printer.autoOff]).sort((a, b) => a - b).map(m => ({ value: m, text: m + "′" }))
+            options: [5, 10, 20, 30, 60].concat([5, 10, 20, 30, 60].includes(printer.autoOff) ? [] : [printer.autoOff]).sort((a, b) => a - b).map(m => ({ value: m, text: qsTr("%1 min").arg(m) }))
             onPicked: value => printer.autoOff = value
         }
     }
