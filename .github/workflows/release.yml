@@ -1,0 +1,77 @@
+name: Release
+
+# A tag such as v0.1.0 becomes a release, with the app built for Arch and what
+# CHANGELOG.md says about that version.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    # Built against the libraries people on Arch have.
+    container: archlinux:latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install the dependencies
+        run: pacman -Syu --noconfirm --needed git base-devel cmake qt6-base qt6-declarative qt6-svg zxing-cpp
+
+      - uses: actions/checkout@v7
+
+      - name: Build and pack
+        run: |
+          version="${TAG#v}"
+          grep -q "project(etikett VERSION $version " CMakeLists.txt || { echo "CMakeLists.txt has another version than $TAG"; exit 1; }
+          name="etikett-$version-x86_64-linux"
+          bin/build
+          DESTDIR="$PWD/dist/$name" cmake --install build --prefix / --strip
+          cp README.md "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          (cd dist && sha256sum "$name.tar.gz" > checksums.txt)
+          awk -v v="## $version" 'index($0, v) == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > dist/notes.md
+          test -s dist/notes.md
+
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.tar.gz
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: |
+            dist/*.tar.gz
+            dist/checksums.txt
+            dist/notes.md
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$TAG" dist/*.tar.gz dist/checksums.txt --verify-tag --title "Etikett ${TAG#v}" --notes-file dist/notes.md

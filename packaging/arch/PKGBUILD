@@ -1,0 +1,25 @@
+# Maintainer: Rolf Koenders <post@madebyrolf.nl>
+pkgname=etikett
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Design small labels and print them over Bluetooth on a Fichero 5836"
+arch=('x86_64' 'aarch64')
+url="https://github.com/RolfKoenders/etikett"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'zxing-cpp' 'bluez')
+makedepends=('git' 'cmake')
+source=("git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+  cmake -S etikett -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+check() {
+  QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --no-tests=error
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
