@@ -18,6 +18,8 @@ class Library : public QObject {
     // Starting points: index, group, name, length, width.
     Q_PROPERTY(QVariantList templates READ templates NOTIFY templatesChanged)
     Q_PROPERTY(bool canRestore READ canRestore NOTIFY changed)
+    // The name of what restore() brings back.
+    Q_PROPERTY(QString removedName READ removedName NOTIFY changed)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
 
 public:
@@ -27,6 +29,7 @@ public:
     QVariantList labels() const { return m_labels; }
     QVariantList templates() const;
     bool canRestore() const { return !m_removed.isEmpty(); }
+    QString removedName() const { return m_removed.isEmpty() ? QString() : m_removed.last().name; }
     QString error() const { return m_error; }
 
     static QString defaultDirectory();
@@ -68,6 +71,7 @@ private:
     struct Removed {
         QString inTrash;
         QString path;
+        QString name;
     };
     QVector<Removed> m_removed;
 };

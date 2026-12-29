@@ -145,12 +145,13 @@ void Library::remove(const QString &id) {
     if (open)
         m_save.stop();
     const QString path = pathOf(id);
-    QString inTrash;
+    QString inTrash, error;
+    const QString name = Label::fromFile(path, &error).name;
     if (!QFile::moveToTrash(path, &inTrash)) {
         setError(tr("Can't move the label to the trash"));
         return;
     }
-    m_removed << Removed{inTrash, path};
+    m_removed << Removed{inTrash, path, name};
     if (open)
         m_editor->newLabel();
     refresh();

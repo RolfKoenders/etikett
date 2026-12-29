@@ -425,7 +425,6 @@
   "USB-A to USB-C": "USB-A naar USB-C",
   "USB-C cable": "USB-C-kabel",
   "Undo": "Ongedaan maken",
-  "Undo delete": "Terugzetten",
   "Unknown symbol": "Onbekend symbool",
   "Unlock": "Losmaken",
   "Untitled": "Naamloos",
@@ -473,5 +472,6 @@
   "sown {date:d MMM}": "gezaaid {date:d MMM}",
   "stainless": "rvs",
   "with a meal": "bij het eten",
-  "¼ W, 1%, 50 pieces": "¼ W, 1%, 50 stuks"
+  "¼ W, 1%, 50 pieces": "¼ W, 1%, 50 stuks",
+  "“%1” is in the trash": "“%1” ligt in de prullenbak"
 }

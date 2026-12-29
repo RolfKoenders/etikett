@@ -29,6 +29,16 @@ Rectangle {
     }
     readonly property int count: labels.length + templates.length
     property int current: 0
+    // Deleting asks nothing, so it says what happened and how to take it back.
+    property bool noted: false
+    Connections {
+        target: library
+        function onChanged() { page.noted = page.noted && library.canRestore }
+    }
+    function remove(id) {
+        library.remove(id)
+        noted = library.canRestore
+    }
     readonly property int across: Math.max(2, Math.floor((width - 64 + 16) / 236))
     readonly property real cardWidth: Math.floor((width - 64 - (across - 1) * 16) / across)
 
@@ -86,7 +96,7 @@ Rectangle {
         else if ((event.key === Qt.Key_Left || event.key === Qt.Key_Right) && !(search.activeFocus && search.text))
             current = Math.max(0, Math.min(count - 1, current + (event.key === Qt.Key_Left ? -side : side)))
         else if (event.key === Qt.Key_Delete && mine && !inWord)
-            library.remove(mine)
+            remove(mine)
         else if (event.key === Qt.Key_D && ctrl && mine)
             library.duplicate(mine)
         else if (event.key === Qt.Key_Z && ctrl && library.canRestore && !search.text)
@@ -138,7 +148,7 @@ Rectangle {
                 spacing: 4
                 visible: card.own && hover.hovered
                 Btn { glyph: "copy"; hint: qsTr("Duplicate"); keys: "Ctrl+D"; focusPolicy: Qt.NoFocus; onClicked: library.duplicate(card.info.id) }
-                Btn { danger: true; glyph: "trash"; hint: qsTr("Move to the trash"); keys: "Del"; focusPolicy: Qt.NoFocus; onClicked: library.remove(card.info.id) }
+                Btn { danger: true; glyph: "trash"; hint: qsTr("Move to the trash"); keys: "Del"; focusPolicy: Qt.NoFocus; onClicked: page.remove(card.info.id) }
             }
         }
         RowLayout {
@@ -174,7 +184,6 @@ Rectangle {
                 // The page gets its keys before the field makes something of them.
                 Keys.forwardTo: page
             }
-            Btn { visible: library.canRestore; glyph: "undo-2"; text: qsTr("Undo delete"); onClicked: library.restore() }
             Btn { glyph: "folder-open"; text: qsTr("Import"); onClicked: files.open("label", "import") }
             Btn { primary: true; glyph: "plus"; text: qsTr("New label"); onClicked: { library.save(); editor.newLabel(); page.closed() } }
             Btn { quiet: true; glyph: "x"; hint: qsTr("Close"); keys: "Esc"; onClicked: page.closed() }
@@ -203,7 +212,7 @@ Rectangle {
             objectName: "libraryCards"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentHeight: all.implicitHeight + 48
+            contentHeight: all.implicitHeight + 48 + (removed.visible ? removed.height + 16 : 0)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
@@ -242,6 +251,33 @@ Rectangle {
                 }
                 Txt { visible: page.count === 0; text: page.filter === page.own && !page.wanted ? qsTr("Your labels appear here by themselves") : qsTr("Nothing by that name"); color: Ui.dim }
             }
+        }
+    }
+
+    Rectangle {
+        id: removed
+        objectName: "removedNote"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 20
+        visible: page.noted
+        width: Math.min(parent.width - 64, removedRow.implicitWidth + 24)
+        height: 48
+        radius: Ui.radius
+        color: Ui.bg
+        border.color: Ui.strong
+        // What lies under it isn't clicked through it.
+        MouseArea { anchors.fill: parent; hoverEnabled: true }
+        RowLayout {
+            id: removedRow
+            anchors.fill: parent
+            anchors.leftMargin: 16
+            anchors.rightMargin: 8
+            spacing: 12
+            Glyph { name: "trash"; color: Ui.dim }
+            Txt { objectName: "removedText"; Layout.fillWidth: true; text: qsTr("“%1” is in the trash").arg(library.removedName || qsTr("Untitled")); elide: Text.ElideRight }
+            Btn { objectName: "undoDelete"; primary: true; glyph: "undo-2"; text: qsTr("Undo"); hint: qsTr("Undo"); keys: "Ctrl+Z"; focusPolicy: Qt.NoFocus; onClicked: library.restore() }
+            Btn { quiet: true; glyph: "x"; hint: qsTr("Dismiss"); focusPolicy: Qt.NoFocus; onClicked: page.noted = false }
         }
     }
 }

@@ -425,7 +425,6 @@
   "USB-A to USB-C": "USB-A to USB-C",
   "USB-C cable": "USB-C cable",
   "Undo": "Undo",
-  "Undo delete": "Undo delete",
   "Unknown symbol": "Unknown symbol",
   "Unlock": "Unlock",
   "Untitled": "Untitled",
@@ -473,5 +472,6 @@
   "sown {date:d MMM}": "sown {date:d MMM}",
   "stainless": "stainless",
   "with a meal": "with a meal",
-  "¼ W, 1%, 50 pieces": "¼ W, 1%, 50 pieces"
+  "¼ W, 1%, 50 pieces": "¼ W, 1%, 50 pieces",
+  "“%1” is in the trash": "“%1” is in the trash"
 }

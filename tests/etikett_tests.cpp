@@ -1717,6 +1717,20 @@ private slots:
         QCOMPARE(w.app.library.labels().size(), 3);
         w.press(Qt::Key_Delete);
         QCOMPARE(w.app.library.labels().size(), 2);
+        // It says so, and one click takes it back.
+        QQuickItem *note = item(w.window->contentItem(), "removedNote");
+        QTRY_VERIFY(note->isVisible());
+        const QString name = w.app.library.removedName();
+        QVERIFY(!name.isEmpty() && item(note, "removedText")->property("text").toString().contains(name));
+        QTest::qWait(100);
+        w.shot("library-removed");
+        QQuickItem *undo = item(note, "undoDelete");
+        QTest::mouseClick(w.window, Qt::LeftButton, {}, undo->mapToScene({undo->width() / 2, undo->height() / 2}).toPoint());
+        QCOMPARE(w.app.library.labels().size(), 3);
+        QVERIFY(!note->isVisible());
+        w.press(Qt::Key_Delete);
+        QCOMPARE(w.app.library.labels().size(), 2);
+        QVERIFY(note->isVisible());
         w.press(Qt::Key_Z, Qt::ControlModifier);
         QCOMPARE(w.app.library.labels().size(), 3);
         // From one group into the next, with the card in view.
