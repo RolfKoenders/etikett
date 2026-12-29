@@ -1,0 +1,38 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="qmldir">qmldir</file>
+        <file alias="Area.qml">Area.qml</file>
+        <file alias="Bench.qml">Bench.qml</file>
+        <file alias="BenchMenu.qml">BenchMenu.qml</file>
+        <file alias="Btn.qml">Btn.qml</file>
+        <file alias="Chip.qml">Chip.qml</file>
+        <file alias="Dashes.qml">Dashes.qml</file>
+        <file alias="Field.qml">Field.qml</file>
+        <file alias="FontSheet.qml">FontSheet.qml</file>
+        <file alias="Glyph.qml">Glyph.qml</file>
+        <file alias="HelpSheet.qml">HelpSheet.qml</file>
+        <file alias="Inspector.qml">Inspector.qml</file>
+        <file alias="LibraryPage.qml">LibraryPage.qml</file>
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="PrintSheet.qml">PrintSheet.qml</file>
+        <file alias="PrinterSheet.qml">PrinterSheet.qml</file>
+        <file alias="Quick.qml">Quick.qml</file>
+        <file alias="Section.qml">Section.qml</file>
+        <file alias="Segments.qml">Segments.qml</file>
+        <file alias="Sheet.qml">Sheet.qml</file>
+        <file alias="Slide.qml">Slide.qml</file>
+        <file alias="Stepper.qml">Stepper.qml</file>
+        <file alias="SymbolSheet.qml">SymbolSheet.qml</file>
+        <file alias="TableSheet.qml">TableSheet.qml</file>
+        <file alias="Tip.qml">Tip.qml</file>
+        <file alias="Toggle.qml">Toggle.qml</file>
+        <file alias="Txt.qml">Txt.qml</file>
+        <file alias="Ui.qml">Ui.qml</file>
+        <file alias="WifiSheet.qml">WifiSheet.qml</file>
+        <file alias="etikett.svg">../share/etikett.svg</file>
+        <file alias="symbols.json">symbols.json</file>
+        <file alias="skill.md">skill.md</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/nl.json">i18n/nl.json</file>
+    </qresource>
+</RCC>

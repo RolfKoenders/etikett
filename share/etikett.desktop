@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Etikett
+GenericName=Label printer
+GenericName[nl]=Labelprinter
+Comment=Design and print labels on a Fichero label printer
+Comment[nl]=Ontwerp en print labels op een Fichero-labelprinter
+Exec=etikett open %f
+Icon=etikett
+Terminal=false
+Categories=Utility;
+Keywords=label;sticker;etiket;print;barcode;qr;fichero;
+MimeType=application/x-etikett;
+StartupWMClass=etikett
+Actions=quick;
+
+[Desktop Action quick]
+Name=Quick label
+Name[nl]=Snel een label
+Exec=etikett quick
