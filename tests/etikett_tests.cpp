@@ -1815,6 +1815,9 @@ private slots:
         QVERIFY(!w.app.editor.problems().isEmpty() && inside("inspector") && inside("printButton"));
         w.shot("small-problem");
         w.app.editor.undo();
+        // Connected, the printer's panel has the most to show.
+        w.app.printer.connectPrinter();
+        QTRY_COMPARE(w.app.printer.state(), QString("ready"));
         for (const char *name : {"fontSheet", "tableSheet", "symbolSheet", "printerSheet", "printSheet", "helpSheet", "wifiSheet"}) {
             QObject *sheet = w.sheet(name);
             QMetaObject::invokeMethod(sheet, "open");
