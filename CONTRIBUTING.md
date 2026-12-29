@@ -4,11 +4,13 @@ Bug reports, label sets, translations and fixes are all welcome. For something b
 
 ## Build and test
 
-C++20 and Qt Quick. The README has the packages to install.
+C++20 and Qt Quick.
 
 ```bash
+sudo pacman -S --needed git base-devel cmake qt6-base qt6-declarative qt6-svg zxing-cpp bluez
 bin/test                              # builds, and tests everything without a printer
 build/etikett open --simulate         # the app with a pretend printer
+cmake --install build --prefix ~/.local   # puts your build in the launcher
 ```
 
 The same tests run on every pull request.

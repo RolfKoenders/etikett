@@ -1,0 +1,12 @@
+# How OmaStore and Oma Apps show Etikett.
+kind = "app"
+name = "Etikett"
+summary = "Design small labels and print them over Bluetooth on a Fichero 5836"
+categories = ["Utility", "Office"]
+icon = "share/etikett.svg"
+screenshots = ["docs/etikett.png", "docs/library.png", "docs/templates.png", "docs/sets.png", "docs/quick.png"]
+terminal = false
+
+[linux.x86_64]
+asset = "etikett-{version}-x86_64-linux.tar.gz"
+exec = "etikett-{version}-x86_64-linux/bin/etikett"

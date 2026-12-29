@@ -1,0 +1,9 @@
+# How Oma Apps shows and installs Etikett. OmaStore reads omastore.toml.
+name = "Etikett"
+tagline = "Design small labels and print them over Bluetooth on a Fichero 5836"
+category = "Utilities"
+icon = "share/etikett.svg"
+screenshots = ["docs/etikett.png", "docs/library.png", "docs/templates.png", "docs/sets.png", "docs/quick.png"]
+
+# Builds the Arch package, so pacman brings the libraries and the launcher entry.
+install = "mkdir -p ~/.cache/etikett && cd ~/.cache/etikett && curl -fLO https://raw.githubusercontent.com/RolfKoenders/etikett/master/packaging/arch/PKGBUILD && makepkg -si --nocheck"

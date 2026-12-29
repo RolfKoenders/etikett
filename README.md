@@ -39,17 +39,17 @@ Made a good set of labels? Press **Share** in the library, and they go into one 
 
 ## Install
 
-On Omarchy, or any Arch Linux with Hyprland:
+On Omarchy, or any Arch Linux with Hyprland, this builds the package and installs it:
 
 ```bash
-sudo pacman -S --needed git base-devel cmake qt6-base qt6-declarative qt6-svg zxing-cpp bluez
-git clone https://github.com/RolfKoenders/etikett.git
-cd etikett
-bin/build
-cmake --install build --prefix ~/.local
+mkdir -p ~/.cache/etikett && cd ~/.cache/etikett
+curl -fLO https://raw.githubusercontent.com/RolfKoenders/etikett/master/packaging/arch/PKGBUILD
+makepkg -si --nocheck
 ```
 
-Etikett is now in your launcher. To remove it, run `xargs rm < build/install_manifest.txt` in the same folder.
+Etikett is now in your launcher. Run the same lines for a newer version, and `sudo pacman -Rns etikett` to remove it.
+
+It is also in [OmaStore](https://github.com/KitsuneForgering/OmaStore), as `RolfKoenders/etikett`. To build from a checkout, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Keys
 
