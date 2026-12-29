@@ -468,7 +468,7 @@ Item {
             for (const url of drop.urls) {
                 const name = String(url)
                 if (name.endsWith(".etikett"))
-                    library.importLabel(url)
+                    library.importFile(url)
                 else if (!(/\.(csv|tsv)$/i.test(name) ? editor.loadTable(url) : editor.addPictureFile(url, Qt.point(x, y))))
                     bench.refused(url)
             }

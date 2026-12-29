@@ -1,0 +1,750 @@
+{
+  "etikett": 1,
+  "name": "Spice jars",
+  "labels": [
+    {
+      "etikett": 1,
+      "name": "Basil",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Basil",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Bay leaves",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Bay\nleaves",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Black pepper",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Black\npepper",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Cardamom",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Cardamom",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Cayenne",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Cayenne",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Chili",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Chili",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Cinnamon",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Cinnamon",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Cloves",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Cloves",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Coriander",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Coriander",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Cumin",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Cumin",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Curry",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Curry",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Dill",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Dill",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Garlic",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Garlic",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Ginger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Ginger",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Mint",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Mint",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Nutmeg",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Nutmeg",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Oregano",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Oregano",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Paprika",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Paprika",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Parsley",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Parsley",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Rosemary",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Rosemary",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Sage",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Sage",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Salt",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Salt",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Thyme",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Thyme",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Turmeric",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "thickness": 3,
+          "corner": 14,
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "Turmeric",
+          "x": 24,
+          "y": 20,
+          "w": 192,
+          "h": 72,
+          "align": 1,
+          "fit": false,
+          "size": 32
+        }
+      ]
+    }
+  ]
+}

@@ -32,7 +32,7 @@ ApplicationWindow {
     property string note: ""
 
     onActiveChanged: { printer.watching = active; if (active) editor.refreshTime() }
-    Component.onCompleted: { bench.forceActiveFocus(); if (printer.known && printer.radio === "on") printer.connectPrinter() }
+    Component.onCompleted: { bench.forceActiveFocus(); showArrived(); if (printer.known && printer.radio === "on") printer.connectPrinter() }
 
     function say(text) { note = text; noteTimer.restart() }
     Timer { id: noteTimer; interval: 4500; onTriggered: win.note = "" }
@@ -45,6 +45,14 @@ ApplicationWindow {
     // What is being typed belongs to the label it is typed on, so that ends first.
     function newLabel() { bench.forceActiveFocus(); library.save(); editor.newLabel() }
     function paste(at) { if (!editor.paste(at)) say(qsTr("There is nothing to paste that fits on a label")) }
+    // A set someone made, just added: straight to its labels.
+    function showArrived() {
+        if (!library.arrived)
+            return
+        openLibrary()
+        libraryPage.filter = library.arrived
+        library.shown()
+    }
     function openLibrary() { libraryPage.visible = true; libraryPage.show() }
     function toggleHelp() { helpSheet.opened ? helpSheet.close() : helpSheet.open() }
 
@@ -53,7 +61,7 @@ ApplicationWindow {
         function onPicked(purpose, url) {
             if (purpose === "add" && !editor.addPictureFile(url) || purpose === "replace" && !editor.replacePicture(url))
                 win.say(qsTr("That file isn't a picture Etikett can read"))
-            else if (purpose === "import" && library.importLabel(url))
+            else if (purpose === "import" && library.importFile(url))
                 libraryPage.visible = false
             else if (purpose === "table")
                 tableSheet.show(editor.loadTable(url) ? editor.tableText() : "")
@@ -61,6 +69,8 @@ ApplicationWindow {
                 win.say(editor.exportPicture(url) ? qsTr("Exported") : qsTr("The picture can't be saved there"))
             else if (purpose === "label")
                 win.say(editor.exportLabel(url) ? qsTr("Exported") : qsTr("The label can't be saved there"))
+            else if (purpose === "set" && shareSheet.save(url))
+                win.say(qsTr("Exported"))
         }
         function onFailed(message) { win.say(message) }
     }
@@ -71,6 +81,7 @@ ApplicationWindow {
     Connections {
         target: library
         function onErrorChanged() { if (library.error) win.say(library.error) }
+        function onArrivedChanged() { win.showArrived() }
     }
 
     // ---- Keys ----
@@ -423,6 +434,7 @@ ApplicationWindow {
             anchors.fill: parent
             visible: false
             onClosed: { visible = false; bench.forceActiveFocus() }
+            onShare: shareSheet.open()
         }
     }
 
@@ -434,6 +446,7 @@ ApplicationWindow {
     }
     FontSheet { id: fontSheet; objectName: "fontSheet"; x: 24; onClosed: bench.forceActiveFocus() }
     TableSheet { id: tableSheet; objectName: "tableSheet"; onClosed: bench.forceActiveFocus() }
+    ShareSheet { id: shareSheet; objectName: "shareSheet"; labels: libraryPage.labels; onClosed: libraryPage.takeFocus() }
     WifiSheet { id: wifiSheet; objectName: "wifiSheet"; onClosed: bench.forceActiveFocus() }
     PrinterSheet { id: printerSheet; objectName: "printerSheet"; onClosed: bench.forceActiveFocus() }
     PrintSheet { id: printSheet; objectName: "printSheet"; onPrinting: whole => { bench.only = whole ? -1 : editor.record; editor.clearSelection() } onClosed: bench.forceActiveFocus() }

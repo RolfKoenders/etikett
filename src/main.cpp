@@ -78,7 +78,7 @@ int main(int argc, char *argv[]) {
     } else {
         etikett.library.openLast();
         if (!rest.isEmpty())
-            etikett.library.importLabel(QUrl::fromLocalFile(QFileInfo(rest.first()).absoluteFilePath()));
+            etikett.library.importFile(QUrl::fromLocalFile(QFileInfo(rest.first()).absoluteFilePath()));
     }
     engine.load(QUrl(quick ? "qrc:/Quick.qml" : "qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())

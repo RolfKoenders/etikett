@@ -28,6 +28,7 @@
         <file alias="Toggle.qml">Toggle.qml</file>
         <file alias="Txt.qml">Txt.qml</file>
         <file alias="Ui.qml">Ui.qml</file>
+        <file alias="ShareSheet.qml">ShareSheet.qml</file>
         <file alias="WifiSheet.qml">WifiSheet.qml</file>
         <file alias="etikett.svg">../share/etikett.svg</file>
         <file alias="symbols.json">symbols.json</file>

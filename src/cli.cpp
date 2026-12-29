@@ -42,6 +42,10 @@ const char kHelp[] =
     "  etikett check <label>          Say what is wrong with it\n"
     "  etikett list                   The labels in the library\n"
     "  etikett templates [name]       What there is to start from, or one of them as JSON\n"
+    "  etikett sets                   The sets of labels others made, in the library\n"
+    "  etikett sets add <file>        Put a set in the library, as a group of templates\n"
+    "  etikett sets make <labels> -o f --name <name>\n"
+    "                                 Put labels in one file, to share\n"
     "  etikett symbols [words]        The names of symbols, such as those for \"plug\"\n"
     "  etikett status                 Whether the printer is there, and its battery\n"
     "  etikett skill [install]        Print the skill for coding agents, or install it\n\n"
@@ -269,10 +273,25 @@ int render(const QStringList &arguments) {
 }
 
 int check(const QStringList &arguments) {
-    Options options("check", "Say what would go wrong when printing a label.", true);
+    Options options("check", "Say what would go wrong when printing a label, or a set of them.", true);
     options.parser.process(arguments);
     Label label;
     QString error;
+    if (const QStringList files = options.parser.positionalArguments().mid(1); files.size() == 1 && QFileInfo(files.first()).isFile()) {
+        const LabelSet set = LabelSet::fromFile(files.first(), &error);
+        QStringList problems;
+        for (const Label &one : set.labels)
+            for (const QString &problem : problemsOf(one))
+                problems << one.name + ": " + problem;
+        if (error.isEmpty()) {
+            say(options.parser.isSet("json"), {{"ok", problems.isEmpty()}, {"labels", set.labels.size()}, {"problems", QJsonArray::fromStringList(problems)}},
+                problems.isEmpty() ? QString("%1 labels, nothing wrong.").arg(set.labels.size()) : problems.join('\n'));
+            return problems.isEmpty() ? 0 : 1;
+        }
+        QFile file(files.first());
+        if (file.open(QIODevice::ReadOnly) && LabelSet::isSet(QJsonDocument::fromJson(file.readAll()).object()))
+            return fail(error);
+    }
     if (!readLabel(options.parser, &label, &error))
         return fail(error);
     const QStringList problems = problemsOf(label);
@@ -298,6 +317,77 @@ int list(const QStringList &arguments) {
     return 0;
 }
 
+int sets(const QStringList &arguments) {
+    Options options("sets", "Sets of labels: list them, or add, remove or make one.", false);
+    options.parser.addPositionalArgument("what", "add <file>, remove <name>, or make <labels>, which are files or names from `etikett list`.", "[add|remove|make]");
+    options.parser.addOption({"name", "What to call the set that is made.", "name"});
+    options.parser.addOption({{"o", "output"}, "The file to make.", "file"});
+    options.parser.addOption({"force", "Also with Wi-Fi passwords in it."});
+    options.parser.process(arguments);
+    const bool json = options.parser.isSet("json");
+    const QStringList words = options.parser.positionalArguments().mid(1);
+    const QString what = words.value(0);
+    Library library(nullptr);
+    QString error;
+    if (what == "add" && words.size() == 2) {
+        const LabelSet set = LabelSet::fromFile(words[1], &error);
+        const QString id = error.isEmpty() ? library.addSet(set) : QString();
+        if (id.isEmpty())
+            return fail(error.isEmpty() ? library.error() : error);
+        for (const auto &kept : library.sets())
+            if (kept.id == id)
+                say(json, {{"name", kept.set.name}, {"labels", kept.set.labels.size()}}, QString("Added \"%1\", %2 labels.").arg(kept.set.name).arg(kept.set.labels.size()));
+        return 0;
+    }
+    if (what == "remove" && words.size() == 2) {
+        for (const auto &kept : library.sets()) {
+            if (kept.set.name.compare(words[1], Qt::CaseInsensitive) != 0)
+                continue;
+            const QString name = kept.set.name;
+            library.removeSet(kept.id);
+            if (!library.canRestore())
+                return fail(library.error());
+            say(json, {{"removed", name}}, QString("\"%1\" is in the trash.").arg(name));
+            return 0;
+        }
+        return fail(QString("There is no set called \"%1\".").arg(words[1]));
+    }
+    if (what == "make" && words.size() > 1) {
+        LabelSet set{options.parser.value("name").simplified(), {}};
+        const QString output = options.parser.value("output");
+        if (set.name.isEmpty() || output.isEmpty())
+            return fail("Give the set a name with --name, and a file with -o.");
+        QStringList secret;
+        for (const QString &word : words.mid(1)) {
+            const QString id = QFileInfo(word).isFile() ? QString() : library.find(word);
+            if (id.isEmpty() && !QFileInfo(word).isFile())
+                return fail(QString("There is no file and no label in the library called \"%1\".").arg(word));
+            const Label label = Label::fromFile(id.isEmpty() ? word : library.pathOf(id), &error);
+            if (!error.isEmpty())
+                return fail(word + ": " + error);
+            if (label.hasPassword())
+                secret << word;
+            set.labels << label;
+        }
+        if (!secret.isEmpty() && !options.parser.isSet("force"))
+            return fail(QString("Nothing was made: there is a Wi-Fi password in %1. Leave it out, or use --force.").arg(secret.join(", ")));
+        if (!set.saveTo(output, &error))
+            return fail(error);
+        say(json, {{"file", output}, {"name", set.name}, {"labels", set.labels.size()}}, QString("%1, %2 labels.").arg(output).arg(set.labels.size()));
+        return 0;
+    }
+    if (!words.isEmpty())
+        return fail("Use etikett sets, etikett sets add <file>, etikett sets remove <name>, or etikett sets make <labels> --name <name> -o <file>.");
+    QJsonArray all;
+    QStringList lines;
+    for (const auto &kept : library.sets()) {
+        all << QJsonObject{{"name", kept.set.name}, {"labels", kept.set.labels.size()}};
+        lines << QString("%1  (%2)").arg(kept.set.name).arg(kept.set.labels.size());
+    }
+    say(json, {{"sets", all}}, lines.isEmpty() ? "No sets were added yet." : lines.join('\n'));
+    return 0;
+}
+
 int templates(const QStringList &arguments) {
     Options options("templates", "The templates in the library, or one of them as a label to change and print.", false);
     options.parser.addPositionalArgument("name", "The name of a template, to get it as JSON.", "[name]");
@@ -308,7 +398,13 @@ int templates(const QStringList &arguments) {
     QJsonArray all;
     QStringList lines;
     QString group;
-    for (const auto &starter : Library::starters()) {
+    const Library library(nullptr);
+    QVector<Library::Starter> known;
+    for (const auto &kept : library.sets())
+        for (const Label &label : kept.set.labels)
+            known << Library::Starter{kept.set.name, label.name, label};
+    known << Library::starters();
+    for (const auto &starter : known) {
         if (!names.isEmpty()) {
             if (starter.name.compare(names.first(), Qt::CaseInsensitive) != 0)
                 continue;
@@ -394,7 +490,7 @@ int skill(const QStringList &arguments) {
 } // namespace
 
 bool Cli::wants(const QStringList &arguments) {
-    static const QStringList words{"print", "render", "check", "list", "templates", "symbols", "status", "skill", "help", "--help", "-h", "--version", "-v"};
+    static const QStringList words{"print", "render", "check", "list", "templates", "sets", "symbols", "status", "skill", "help", "--help", "-h", "--version", "-v"};
     if (arguments.size() < 2)
         return false;
     const QString word = arguments[1];
@@ -414,6 +510,8 @@ int Cli::run(const QStringList &arguments) {
         return list(arguments);
     if (command == "templates")
         return templates(arguments);
+    if (command == "sets")
+        return sets(arguments);
     if (command == "symbols")
         return symbols(arguments);
     if (command == "status")

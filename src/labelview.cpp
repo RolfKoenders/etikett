@@ -113,6 +113,12 @@ QImage EtikettImages::requestImage(const QString &id, QSize *size, const QSize &
         const int index = parts.value(1).toInt();
         if (index >= 0 && index < all.size())
             image = picture(all[index].label, 2);
+    } else if (parts.value(0) == "set") {
+        QString error;
+        const LabelSet set = LabelSet::fromFile(Library::setPath(m_directory, parts.value(1)), &error);
+        const int index = parts.value(2).toInt();
+        if (index >= 0 && index < set.labels.size())
+            image = picture(set.labels[index], 2);
     } else if (parts.value(0) == "label") {
         image = picture(Label::fromFile(m_directory + '/' + parts.value(1) + ".etikett"), 2);
     }

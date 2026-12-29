@@ -56,6 +56,8 @@ public:
     int dotsY() const { return width * kDotsPerMm; }
     int records() const { return rows.isEmpty() ? count : int(rows.size()); }
     bool uses(const QString &variable) const;
+    // A code on it gives away the password of a Wi-Fi network.
+    bool hasPassword() const;
     QString suggestedName() const;
 
     QJsonObject toJson() const;
@@ -71,6 +73,21 @@ public:
     // Rows of comma, semicolon or tab separated text, the first one naming the
     // columns, as spreadsheets copy and export them.
     static bool parseTable(const QString &text, QStringList *columns, QVector<QStringList> *rows);
+};
+
+// Labels to share, in one file: {"etikett": 1, "name": …, "labels": […]}.
+struct LabelSet {
+    Q_DECLARE_TR_FUNCTIONS(LabelSet)
+
+public:
+    QString name;
+    QVector<Label> labels;
+
+    static bool isSet(const QJsonObject &json) { return json.value("labels").isArray(); }
+    QJsonObject toJson() const;
+    static LabelSet fromJson(const QJsonObject &json, QString *error);
+    static LabelSet fromFile(const QString &path, QString *error);
+    bool saveTo(const QString &path, QString *error) const;
 };
 
 // Where the head reaches on the paper, in dots. A print starts a little after

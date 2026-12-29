@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports, templates, translations and fixes are all welcome. For something big, open an issue first, so we can talk about it before you build it.
+Bug reports, label sets, translations and fixes are all welcome. For something big, open an issue first, so we can talk about it before you build it.
 
 ## Build and test
 
@@ -18,6 +18,7 @@ The same tests run on every pull request.
 | | |
 | --- | --- |
 | `src/starters.cpp` | The templates. The tests check that each fits and that its codes scan |
+| `sets/` | Sets of labels to share. [How to add yours](sets/README.md), no code needed |
 | `src/i18n/` | Translations. `en.json` lists every text. For a new language, copy it, translate the right side, and add the file to `src/resources.qrc` |
 | `src/render.cpp` | From a label to the printer's dots |
 | `src/protocol.h`, `src/bluezlink.cpp` | What the printer understands, and Bluetooth |

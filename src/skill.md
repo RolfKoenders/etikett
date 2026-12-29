@@ -19,6 +19,9 @@ etikett print label.etikett --table people.csv               # one label for eac
 etikett check label.etikett --json                           # what is wrong with it, before printing
 etikett list --json                                          # the user's library
 etikett templates                                            # more than 100 designs to start from
+etikett sets                                                 # sets of labels others made; `templates` has theirs too
+etikett sets add spices.etikett                              # add a set to the library
+etikett sets make a.etikett b.etikett --name "Spices" -o spices.etikett   # many labels in one file, to share
 etikett symbols plug                                         # names of symbols
 etikett status --json                                        # battery, and what keeps it from printing
 ```
@@ -54,3 +57,5 @@ JSON. Positions are in dots from the paper's top left corner: 240 by 112 for 30 
 - `image`: `data`, a base64 PNG; `mode` (auto, drawing, photo, atkinson, pattern).
 - `paper`: 0 for labels with gaps, 1 for black marks, 2 for endless tape.
 - In texts: `{date}`, `{date+7d:d MMM}`, `{time}`, `{n:000}` to count up, and `{Column}` from a table.
+
+A set to share is one file with whole labels in it, without an `id` and each with a `name`: `{"etikett": 1, "name": "Spices", "labels": [{…}, {…}]}`. `etikett check` takes a set too.

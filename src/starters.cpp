@@ -252,6 +252,10 @@ QVector<Library::Starter> Library::starters() {
 
 QVariantList Library::templates() const {
     QVariantList list;
+    for (const Kept &kept : m_sets)
+        for (int i = 0; i < kept.set.labels.size(); ++i)
+            list << QVariantMap{{"index", i}, {"group", kept.set.name}, {"name", kept.set.labels[i].name},
+                                {"length", kept.set.labels[i].length}, {"width", kept.set.labels[i].width}, {"set", kept.id}, {"stamp", kept.stamp}};
     int index = 0;
     for (const Starter &starter : starters())
         list << QVariantMap{{"index", index++}, {"group", starter.group}, {"name", starter.name},

@@ -8,6 +8,8 @@
 #include <QSaveFile>
 #include <QUuid>
 
+#include <algorithm>
+
 namespace {
 
 // The first printed line lands 14 dots after the label's leading edge and the
@@ -114,6 +116,11 @@ bool Label::uses(const QString &variable) const {
     return false;
 }
 
+bool Label::hasPassword() const {
+    static const QRegularExpression wifi("^\\s*WIFI:(?:.*;)?P:[^;]", QRegularExpression::CaseInsensitiveOption);
+    return std::any_of(elements.begin(), elements.end(), [](const ElementMap &e) { return e.value("text").toString().contains(wifi); });
+}
+
 QString Label::suggestedName() const {
     for (const char *type : {"text", "code"}) {
         for (const ElementMap &e : elements) {
@@ -160,6 +167,11 @@ Label Label::fromJson(const QJsonObject &json, QString *error) {
     Label label;
     if (error)
         error->clear();
+    if (LabelSet::isSet(json)) {
+        if (error)
+            *error = tr("This is a set of labels, not one label");
+        return label;
+    }
     if (json.value("etikett").toInt() < 1 || !json.value("elements").isArray()) {
         if (error)
             *error = tr("This isn't an Etikett label");
@@ -201,25 +213,78 @@ Label Label::fromJson(const QJsonObject &json, QString *error) {
     return label;
 }
 
-Label Label::fromFile(const QString &path, QString *error) {
+// ---- Files ----
+
+static QJsonObject readJson(const QString &path, QString *error) {
     QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) {
-        if (error)
-            *error = tr("Can't read %1: %2").arg(path, file.errorString());
-        return {};
-    }
-    return fromJson(QJsonDocument::fromJson(file.readAll()).object(), error);
+    if (file.open(QIODevice::ReadOnly))
+        return QJsonDocument::fromJson(file.readAll()).object();
+    *error = Label::tr("Can't read %1: %2").arg(path, file.errorString());
+    return {};
 }
 
-bool Label::saveTo(const QString &path, QString *error) const {
+static bool writeJson(const QJsonObject &object, const QString &path, QString *error) {
     QSaveFile file(path);
     file.setDirectWriteFallback(false);
-    const QByteArray json = QJsonDocument(toJson()).toJson();
+    const QByteArray json = QJsonDocument(object).toJson();
     if (file.open(QIODevice::WriteOnly) && file.write(json) == json.size() && file.commit())
         return true;
     if (error)
-        *error = tr("Can't save %1: %2").arg(path, file.errorString());
+        *error = Label::tr("Can't save %1: %2").arg(path, file.errorString());
     return false;
+}
+
+Label Label::fromFile(const QString &path, QString *error) {
+    QString wrong;
+    const QJsonObject json = readJson(path, &wrong);
+    const Label label = wrong.isEmpty() ? fromJson(json, &wrong) : Label();
+    if (error)
+        *error = wrong;
+    return label;
+}
+
+bool Label::saveTo(const QString &path, QString *error) const {
+    return writeJson(toJson(), path, error);
+}
+
+QJsonObject LabelSet::toJson() const {
+    QJsonArray items;
+    for (const Label &label : labels) {
+        QJsonObject json = label.toJson();
+        json.remove("id");
+        items << json;
+    }
+    return {{"etikett", 1}, {"name", name}, {"labels", items}};
+}
+
+LabelSet LabelSet::fromJson(const QJsonObject &json, QString *error) {
+    LabelSet set;
+    error->clear();
+    set.name = json.value("name").toString().simplified().left(60);
+    for (const QJsonValue &value : json.value("labels").toArray()) {
+        Label label = Label::fromJson(value.toObject(), error);
+        if (!error->isEmpty())
+            return {};
+        label.id.clear();
+        set.labels << label;
+    }
+    if (json.value("etikett").toInt() < 1 || set.labels.isEmpty()) {
+        *error = tr("There are no labels in this set");
+        return {};
+    }
+    if (set.name.isEmpty())
+        set.name = tr("Unnamed set");
+    return set;
+}
+
+LabelSet LabelSet::fromFile(const QString &path, QString *error) {
+    error->clear();
+    const QJsonObject json = readJson(path, error);
+    return error->isEmpty() ? fromJson(json, error) : LabelSet();
+}
+
+bool LabelSet::saveTo(const QString &path, QString *error) const {
+    return writeJson(toJson(), path, error);
 }
 
 QString Label::expand(const QString &text, int record, const QDateTime &now) const {

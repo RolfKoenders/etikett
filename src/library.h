@@ -13,10 +13,14 @@ class Editor;
 // saved by themselves, so there is no save button and nothing to lose.
 class Library : public QObject {
     Q_OBJECT
-    // Newest first: id, name, length, width, changed (a date), stamp.
+    // Newest first: id, name, length, width, changed (a date), stamp, and what
+    // to know before sharing it: password (whether it has one), rows.
     Q_PROPERTY(QVariantList labels READ labels NOTIFY changed)
-    // Starting points: index, group, name, length, width.
+    // Starting points: index, group, name, length, width, and for those from a
+    // set that was added, set (its id) and stamp.
     Q_PROPERTY(QVariantList templates READ templates NOTIFY templatesChanged)
+    // The set that was added last, until it has been shown.
+    Q_PROPERTY(QString arrived READ arrived NOTIFY arrivedChanged)
     Q_PROPERTY(bool canRestore READ canRestore NOTIFY changed)
     // The name of what restore() brings back.
     Q_PROPERTY(QString removedName READ removedName NOTIFY changed)
@@ -28,6 +32,7 @@ public:
 
     QVariantList labels() const { return m_labels; }
     QVariantList templates() const;
+    QString arrived() const { return m_arrived; }
     bool canRestore() const { return !m_removed.isEmpty(); }
     QString removedName() const { return m_removed.isEmpty() ? QString() : m_removed.last().name; }
     QString error() const { return m_error; }
@@ -39,6 +44,16 @@ public:
         Label label;
     };
     static QVector<Starter> starters();
+    // Sets of labels made by others. Each is a file of its own.
+    struct Kept {
+        QString id;
+        qint64 stamp;
+        LabelSet set;
+    };
+    const QVector<Kept> &sets() const { return m_sets; }
+    static QString setPath(const QString &labelDirectory, const QString &id);
+    // The id it got, or of the same one that was there. Empty when it can't be saved.
+    QString addSet(LabelSet set);
     QString pathOf(const QString &id) const;
     // By id, or by name whatever its case.
     QString find(const QString &idOrName) const;
@@ -48,9 +63,14 @@ public:
     void openLast();
     Q_INVOKABLE bool open(const QString &id);
     Q_INVOKABLE void useTemplate(int index);
-    Q_INVOKABLE bool importLabel(const QUrl &file);
+    Q_INVOKABLE void useFromSet(const QString &set, int index);
+    // A label opens, for which it returns true. A set goes into the library.
+    Q_INVOKABLE bool importFile(const QUrl &file);
+    Q_INVOKABLE void shown();
+    Q_INVOKABLE bool share(const QStringList &ids, const QString &name, const QUrl &file);
     Q_INVOKABLE void duplicate(const QString &id);
     Q_INVOKABLE void remove(const QString &id);
+    Q_INVOKABLE void removeSet(const QString &id);
     Q_INVOKABLE void restore();
     Q_INVOKABLE void save();
     void retranslate() { emit templatesChanged(); }
@@ -59,13 +79,19 @@ signals:
     void changed();
     void templatesChanged();
     void errorChanged();
+    void arrivedChanged();
 
 private:
     void setError(const QString &error);
+    bool importLabel(Label label);
+    bool trash(const QString &path, const QString &name);
+    void refreshSets();
 
     Editor *m_editor;
     QString m_directory;
     QVariantList m_labels;
+    QVector<Kept> m_sets;
+    QString m_arrived;
     QTimer m_save;
     QString m_error;
     struct Removed {

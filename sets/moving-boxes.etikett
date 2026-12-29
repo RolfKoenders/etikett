@@ -1,0 +1,486 @@
+{
+  "etikett": 1,
+  "name": "Moving boxes",
+  "labels": [
+    {
+      "etikett": 1,
+      "name": "Kitchen",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "cooking-pot",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Kitchen",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Living room",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "sofa",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Living room",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Bedroom",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "bed-double",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Bedroom",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Bathroom",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "bath",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Bathroom",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Kids",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "baby",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Kids",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Office",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "monitor",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Office",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Books",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "book-open",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Books",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Clothes",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "shirt",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Clothes",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Garage",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "wrench",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Garage",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Garden",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "sprout",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Garden",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Attic",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "house",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Attic",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    },
+    {
+      "etikett": 1,
+      "name": "Open first",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "star",
+          "x": 16,
+          "y": 20,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "type": "text",
+          "text": "Open first",
+          "x": 100,
+          "y": 14,
+          "w": 124,
+          "h": 52,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "Box {n}",
+          "x": 100,
+          "y": 70,
+          "w": 124,
+          "h": 28,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ],
+      "count": 5
+    }
+  ]
+}

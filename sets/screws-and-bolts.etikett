@@ -1,0 +1,1111 @@
+{
+  "etikett": 1,
+  "name": "Screws and bolts",
+  "labels": [
+    {
+      "etikett": 1,
+      "name": "M3 × 10",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M3",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 10",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M3 × 16",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M3",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 16",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M3 × 25",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M3",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 25",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M3 nuts",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M3",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Nuts",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "and washers",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M4 × 10",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M4",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 10",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M4 × 20",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M4",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 20",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M4 × 30",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M4",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 30",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M4 nuts",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M4",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Nuts",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "and washers",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M5 × 16",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M5",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 16",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M5 × 25",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M5",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 25",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M5 × 40",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M5",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 40",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M5 nuts",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M5",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Nuts",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "and washers",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M6 × 20",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M6",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 20",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M6 × 40",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M6",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 40",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M6 × 60",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M6",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 60",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M6 nuts",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M6",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Nuts",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "and washers",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M8 × 30",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M8",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 30",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M8 × 60",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M8",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "× 60",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "bolt, mm",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "M8 nuts",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "M8",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Nuts",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "and washers",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Wood screws 3.5 × 30",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "text",
+          "text": "3.5 × 30",
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 54,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "Wood screws",
+          "x": 16,
+          "y": 72,
+          "w": 208,
+          "h": 28,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Wood screws 4 × 40",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "text",
+          "text": "4 × 40",
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 54,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "Wood screws",
+          "x": 16,
+          "y": 72,
+          "w": 208,
+          "h": 28,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Wood screws 5 × 60",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "text",
+          "text": "5 × 60",
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 54,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "Wood screws",
+          "x": 16,
+          "y": 72,
+          "w": 208,
+          "h": 28,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Wall plugs 6",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "text",
+          "text": "6 mm",
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 54,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "Wall plugs",
+          "x": 16,
+          "y": 72,
+          "w": 208,
+          "h": 28,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Wall plugs 8",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "text",
+          "text": "8 mm",
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 54,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "Wall plugs",
+          "x": 16,
+          "y": 72,
+          "w": 208,
+          "h": 28,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Wall plugs 10",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "text",
+          "text": "10 mm",
+          "x": 16,
+          "y": 12,
+          "w": 208,
+          "h": 54,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "Wall plugs",
+          "x": 16,
+          "y": 72,
+          "w": 208,
+          "h": 28,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    }
+  ]
+}

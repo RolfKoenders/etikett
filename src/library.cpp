@@ -6,6 +6,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QUrl>
@@ -61,12 +63,94 @@ void Library::refresh() {
         const Label label = Label::fromFile(file.filePath(), &error);
         if (error.isEmpty())
             labels << QVariantMap{{"id", id}, {"name", label.name}, {"length", label.length}, {"width", label.width},
-                                  {"changed", file.lastModified()}, {"stamp", stamp}};
+                                  {"changed", file.lastModified()}, {"stamp", stamp}, {"password", label.hasPassword()}, {"rows", label.rows.size()}};
     }
+    refreshSets();
     if (labels != m_labels) {
         m_labels = labels;
         emit changed();
     }
+}
+
+QString Library::setPath(const QString &labelDirectory, const QString &id) {
+    return labelDirectory + "/sets/" + QString(id).replace('/', '_') + ".etikett";
+}
+
+void Library::refreshSets() {
+    QVector<Kept> sets;
+    for (const QFileInfo &file : QDir(m_directory + "/sets").entryInfoList({"*.etikett"}, QDir::Files)) {
+        const QString id = file.completeBaseName();
+        const qint64 stamp = file.lastModified().toMSecsSinceEpoch();
+        const auto known = std::find_if(m_sets.cbegin(), m_sets.cend(), [&](const Kept &kept) { return kept.id == id && kept.stamp == stamp; });
+        if (known != m_sets.cend()) {
+            sets << *known;
+            continue;
+        }
+        QString error;
+        const LabelSet set = LabelSet::fromFile(file.filePath(), &error);
+        if (error.isEmpty())
+            sets << Kept{id, stamp, set};
+    }
+    std::sort(sets.begin(), sets.end(), [](const Kept &a, const Kept &b) { return a.set.name.localeAwareCompare(b.set.name) < 0; });
+    const bool same = std::equal(sets.cbegin(), sets.cend(), m_sets.cbegin(), m_sets.cend(),
+                                 [](const Kept &a, const Kept &b) { return a.id == b.id && a.stamp == b.stamp; });
+    m_sets = sets;
+    if (!same)
+        emit templatesChanged();
+}
+
+QString Library::addSet(LabelSet set) {
+    refreshSets();
+    const auto taken = [&](const QString &name) {
+        return std::any_of(m_sets.cbegin(), m_sets.cend(), [&](const Kept &kept) { return kept.set.name.compare(name, Qt::CaseInsensitive) == 0; });
+    };
+    for (const Kept &kept : std::as_const(m_sets))
+        if (kept.set.toJson() == set.toJson())
+            return kept.id;
+    // Two people may both have made a set called Kitchen.
+    const QString name = set.name;
+    for (int number = 2; taken(set.name); ++number)
+        set.name = name + ' ' + QString::number(number);
+    const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QDir().mkpath(m_directory + "/sets");
+    QString error;
+    if (!set.saveTo(setPath(m_directory, id), &error)) {
+        setError(error);
+        return {};
+    }
+    refreshSets();
+    return id;
+}
+
+void Library::useFromSet(const QString &set, int index) {
+    for (const Kept &kept : std::as_const(m_sets)) {
+        if (kept.id != set || index < 0 || index >= kept.set.labels.size())
+            continue;
+        const Label label = kept.set.labels[index];
+        save();
+        m_editor->load(label);
+        return;
+    }
+}
+
+bool Library::share(const QStringList &ids, const QString &name, const QUrl &file) {
+    save();
+    LabelSet set{name.simplified(), {}};
+    QString error;
+    for (const QString &id : ids) {
+        set.labels << Label::fromFile(pathOf(id), &error);
+        if (!error.isEmpty())
+            break;
+    }
+    if (error.isEmpty())
+        set.saveTo(file.toLocalFile(), &error);
+    setError(error);
+    return error.isEmpty();
+}
+
+void Library::shown() {
+    m_arrived.clear();
+    emit arrivedChanged();
 }
 
 void Library::openLast() {
@@ -98,13 +182,29 @@ void Library::useTemplate(int index) {
     m_editor->load(label);
 }
 
-bool Library::importLabel(const QUrl &file) {
+bool Library::importFile(const QUrl &url) {
     save();
+    const QString path = url.toLocalFile();
     QString error;
-    Label label = Label::fromFile(file.toLocalFile(), &error);
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly)) {
+        if (const QJsonObject json = QJsonDocument::fromJson(file.readAll()).object(); LabelSet::isSet(json)) {
+            const LabelSet set = LabelSet::fromJson(json, &error);
+            setError(error);
+            if (error.isEmpty())
+                m_arrived = addSet(set);
+            if (!m_arrived.isEmpty())
+                emit arrivedChanged();
+            return false;
+        }
+    }
+    const Label label = Label::fromFile(path, &error);
     setError(error);
-    if (!error.isEmpty())
-        return false;
+    return error.isEmpty() && importLabel(label);
+}
+
+bool Library::importLabel(Label label) {
+    QString error;
     // A copy: the file it came from stays as it is. Opened a second time, it is
     // the copy already made, unless either has changed since.
     label.id.clear();
@@ -144,18 +244,32 @@ void Library::remove(const QString &id) {
     const bool open = m_editor && m_editor->labelId() == id;
     if (open)
         m_save.stop();
-    const QString path = pathOf(id);
-    QString inTrash, error;
-    const QString name = Label::fromFile(path, &error).name;
-    if (!QFile::moveToTrash(path, &inTrash)) {
-        setError(tr("Can't move the label to the trash"));
+    QString error;
+    if (!trash(pathOf(id), Label::fromFile(pathOf(id), &error).name))
         return;
-    }
-    m_removed << Removed{inTrash, path, name};
     if (open)
         m_editor->newLabel();
     refresh();
     emit changed();
+}
+
+void Library::removeSet(const QString &id) {
+    QString error;
+    const QString path = setPath(m_directory, id);
+    if (!trash(path, LabelSet::fromFile(path, &error).name))
+        return;
+    refresh();
+    emit changed();
+}
+
+bool Library::trash(const QString &path, const QString &name) {
+    QString inTrash;
+    if (!QFile::moveToTrash(path, &inTrash)) {
+        setError(tr("Can't move it to the trash"));
+        return false;
+    }
+    m_removed << Removed{inTrash, path, name};
+    return true;
 }
 
 void Library::restore() {
@@ -163,7 +277,7 @@ void Library::restore() {
         return;
     const Removed last = m_removed.takeLast();
     if (!QFile::rename(last.inTrash, last.path))
-        setError(tr("Can't take the label back out of the trash"));
+        setError(tr("Can't take it back out of the trash"));
     // The note the trash keeps about where it came from.
     const QFileInfo gone(last.inTrash);
     QFile::remove(gone.dir().absolutePath() + "/../info/" + gone.fileName() + ".trashinfo");

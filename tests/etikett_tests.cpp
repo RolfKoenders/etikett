@@ -760,6 +760,95 @@ private slots:
         }
     }
 
+    // Those people share in sets/, and what the library makes of a set.
+    void everySharedSetPrintsWell() {
+        const QStringList files = QDir(ETIKETT_SETS).entryList({"*.etikett"}, QDir::Files);
+        QVERIFY(files.size() >= 3);
+        for (const QString &file : files) {
+            QString error;
+            const LabelSet set = LabelSet::fromFile(QDir(ETIKETT_SETS).filePath(file), &error);
+            QVERIFY2(error.isEmpty(), qPrintable(file + ": " + error));
+            for (const Label &label : set.labels) {
+                const QString where = file + ", " + label.name + ": ";
+                QVERIFY2(label.named, qPrintable(where + "has no name"));
+                QVERIFY2(!label.hasPassword() || label.uses("Password"), qPrintable(where + "has a Wi-Fi password"));
+                const Reach reach = Reach::of(label);
+                for (int record = 0; record < label.records(); ++record) {
+                    const Render::Drawing drawing = Render::draw(label, record, &reach);
+                    QVERIFY2(drawing.problems.isEmpty(), qPrintable(where + QStringList(drawing.problems.values()).join("; ")));
+                    QVERIFY2(Render::scan(label, record, drawing.dots).isEmpty(), qPrintable(where + "a code doesn't scan"));
+                }
+            }
+        }
+    }
+
+    void setsGoOutAndComeIn() {
+        QTemporaryDir mine, theirs, between;
+        const QUrl file = QUrl::fromLocalFile(between.filePath("Jars.etikett"));
+        {
+            Editor editor;
+            Library library(&editor, mine.path());
+            for (const char *text : {"Salt", "Sugar"}) {
+                editor.newLabel();
+                editor.add("text", {{"text", text}});
+                library.save();
+            }
+            editor.newLabel();
+            editor.add("code", {{"text", "WIFI:T:WPA;S:Home;P:secret;;"}});
+            library.save();
+            int passwords = 0;
+            for (const QVariant &label : library.labels())
+                passwords += label.toMap()["password"].toBool();
+            QCOMPARE(passwords, 1);
+            QVERIFY(library.share({library.find("Salt"), library.find("Sugar")}, " Jars ", file));
+            QVERIFY(!library.share({"gone"}, "Jars", QUrl::fromLocalFile(between.filePath("no.etikett"))));
+            QVERIFY(!QFile::exists(between.filePath("no.etikett")));
+        }
+        Editor editor;
+        Library library(&editor, theirs.path());
+        const auto builtIn = library.templates().size();
+        QVERIFY(!library.importFile(file));
+        QCOMPARE(library.error(), QString());
+        QVERIFY(!library.arrived().isEmpty());
+        QCOMPARE(library.labels().size(), 0); // among the templates, not one's own
+        QCOMPARE(library.templates().size(), builtIn + 2);
+        QCOMPARE(library.templates().first().toMap()["group"].toString(), QString("Jars"));
+        // The same one again changes nothing, another by that name stands beside it.
+        library.importFile(file);
+        QCOMPARE(library.sets().size(), 1);
+        QString error;
+        LabelSet other = LabelSet::fromFile(file.toLocalFile(), &error);
+        other.labels.removeLast();
+        const QString second = library.addSet(other);
+        QCOMPARE(library.sets().size(), 2);
+        QCOMPARE(library.sets()[1].set.name, QString("Jars 2"));
+        library.useFromSet(second, 0);
+        QCOMPARE(editor.name(), QString("Salt"));
+        editor.setName("Sea salt");
+        library.save();
+        QCOMPARE(library.sets()[1].set.labels.first().name, QString("Salt"));
+        library.removeSet(second);
+        QCOMPARE(library.sets().size(), 1);
+        QCOMPARE(library.removedName(), QString("Jars 2"));
+        library.restore();
+        QCOMPARE(library.sets().size(), 2);
+        // What isn't right leaves everything as it is.
+        for (const char *bad : {R"({"etikett":1,"labels":[]})", R"({"labels":[{"etikett":1,"elements":[]}]})", R"({"etikett":1,"labels":[5]})"}) {
+            QVERIFY(write(between.filePath("bad.etikett"), bad));
+            QVERIFY(!library.importFile(QUrl::fromLocalFile(between.filePath("bad.etikett"))));
+            QVERIFY(!library.error().isEmpty());
+        }
+        QCOMPARE(library.sets().size(), 2);
+    }
+
+    void onlyRealPasswordsAreSecret() {
+        const auto secret = [](const QString &text) { return labelWith({{{"type", "code"}, {"text", text}}}).hasPassword(); };
+        QVERIFY(secret("WIFI:T:WPA;S:Home;P:secret;;"));
+        QVERIFY(secret("wifi:P:secret;S:Home;;"));
+        QVERIFY(!secret("WIFI:T:nopass;S:Cafe;;"));
+        QVERIFY(!secret("https://example.com/?P:x"));
+    }
+
     // ---- The printer ----
 
     void printsWhatItIsGiven() {
@@ -1320,19 +1409,19 @@ private slots:
         Label label = labelWith({{{"type", "text"}, {"text", "Mail"}}});
         const QString file = elsewhere.filePath("mail.etikett");
         QVERIFY(label.saveTo(file));
-        QVERIFY(library.importLabel(QUrl::fromLocalFile(file)));
+        QVERIFY(library.importFile(QUrl::fromLocalFile(file)));
         library.save();
         const QString first = editor.labelId();
-        QVERIFY(library.importLabel(QUrl::fromLocalFile(file)));
+        QVERIFY(library.importFile(QUrl::fromLocalFile(file)));
         library.save();
         QCOMPARE(library.labels().size(), 1);
         QCOMPARE(editor.labelId(), first);
         // Once the copy is changed, the file is another label.
         editor.setTint("pink");
-        QVERIFY(library.importLabel(QUrl::fromLocalFile(file)));
+        QVERIFY(library.importFile(QUrl::fromLocalFile(file)));
         library.save();
         QCOMPARE(library.labels().size(), 2);
-        QVERIFY(!library.importLabel(QUrl::fromLocalFile(elsewhere.filePath("gone.etikett"))));
+        QVERIFY(!library.importFile(QUrl::fromLocalFile(elsewhere.filePath("gone.etikett"))));
     }
 
     // ---- Shared with every Omarchy app ----
@@ -1698,6 +1787,56 @@ private slots:
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }
 
+    void aSetIsSharedAndAddedInTheWindow() {
+        Window w;
+        QVERIFY(w.window);
+        for (const char *text : {"Salt", "Sugar", "Guests"}) {
+            w.app.editor.newLabel();
+            w.app.editor.add("text", {{"text", text}});
+            if (QString(text) == "Guests")
+                w.app.editor.add("code", {{"text", "WIFI:T:WPA;S:Home;P:secret;;"}});
+            w.app.library.save();
+        }
+        w.press(Qt::Key_O);
+        QQuickItem *page = item(w.window->contentItem(), "libraryPage");
+        QTRY_VERIFY(page->isVisible());
+        const auto click = [&](QQuickItem *i) { QTest::mouseClick(w.window, Qt::LeftButton, {}, i->mapToScene({i->width() / 2, i->height() / 2}).toPoint()); };
+        click(item(page, "share"));
+        QObject *sheet = w.sheet("shareSheet");
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        w.type("Jars");
+        QTest::qWait(150);
+        w.shot("share");
+        QVERIFY(item(w.window->contentItem(), "shareWarning")->isVisible());
+        QMetaObject::invokeMethod(sheet, "flip", Q_ARG(QVariant, w.app.library.find("Guests")));
+        QVERIFY(!item(w.window->contentItem(), "shareWarning")->isVisible());
+        w.press(Qt::Key_Return);
+        QCOMPARE(w.picker.asked.last(), QString("save label set Jars.etikett"));
+        const QUrl file = QUrl::fromLocalFile(w.dir.filePath("Jars.etikett"));
+        emit w.picker.picked("set", file);
+        QTRY_VERIFY(!sheet->property("visible").toBool());
+        w.press(Qt::Key_Escape);
+        QVERIFY(!page->isVisible());
+        // And back in: the library opens on it.
+        emit w.picker.picked("import", file);
+        QVERIFY(page->isVisible());
+        QCOMPARE(page->property("count").toInt(), 2);
+        QTest::qWait(300);
+        w.shot("set-added");
+        w.press(Qt::Key_Return);
+        QVERIFY(!page->isVisible());
+        QCOMPARE(w.app.library.labels().size(), 3); // kept once it is changed
+        w.press(Qt::Key_O);
+        QTest::qWait(300);
+        w.shot("set-library");
+        click(item(page, "removeSet"));
+        QVERIFY(w.app.library.sets().isEmpty());
+        QVERIFY(item(w.window->contentItem(), "removedNote")->isVisible());
+        w.press(Qt::Key_Z, Qt::ControlModifier);
+        QCOMPARE(w.app.library.sets().size(), 1);
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
     void theLibraryWorksFromTheKeyboard() {
         Window w;
         QVERIFY(w.window);
@@ -1768,7 +1907,7 @@ private slots:
         };
         editor.add("text", {{"text", "Coffee beans"}});
         w.shot("text");
-        for (const char *name : {"fontSheet", "tableSheet", "symbolSheet", "printerSheet", "helpSheet", "wifiSheet"})
+        for (const char *name : {"fontSheet", "tableSheet", "symbolSheet", "printerSheet", "helpSheet", "wifiSheet", "shareSheet"})
             look(name);
         editor.newLabel();
         editor.add("code", {{"text", "https://example.com/coffee"}});
@@ -1832,7 +1971,7 @@ private slots:
         // Connected, the printer's panel has the most to show.
         w.app.printer.connectPrinter();
         QTRY_COMPARE(w.app.printer.state(), QString("ready"));
-        for (const char *name : {"fontSheet", "tableSheet", "symbolSheet", "printerSheet", "printSheet", "helpSheet", "wifiSheet"}) {
+        for (const char *name : {"fontSheet", "tableSheet", "symbolSheet", "printerSheet", "printSheet", "helpSheet", "wifiSheet", "shareSheet"}) {
             QObject *sheet = w.sheet(name);
             QMetaObject::invokeMethod(sheet, "open");
             QTRY_VERIFY(sheet->property("opened").toBool());
@@ -1869,7 +2008,7 @@ private slots:
         QVERIFY(panel->mapToScene({panel->width(), panel->height()}).y() <= w.window->height());
         QVERIFY(print->mapToScene({print->width(), 0}).x() <= w.window->width());
         QVERIFY(item(w.window->contentItem(), "label")->width() > 400);
-        for (const char *name : {"fontSheet", "tableSheet", "symbolSheet", "printerSheet", "printSheet", "helpSheet", "wifiSheet"}) {
+        for (const char *name : {"fontSheet", "tableSheet", "symbolSheet", "printerSheet", "printSheet", "helpSheet", "wifiSheet", "shareSheet"}) {
             QObject *sheet = w.sheet(name);
             QMetaObject::invokeMethod(sheet, "open");
             QTRY_VERIFY(sheet->property("opened").toBool());
@@ -2131,6 +2270,22 @@ private slots:
         input = "no label";
         QCOMPARE(run({"check", "-"}), 1);
         QCOMPARE(run({"templates", "nothere"}), 1);
+        // A set out of a file and a label from the library, and back in.
+        QVERIFY(labelWith({{{"type", "code"}, {"text", "WIFI:S:Home;P:secret;;"}}}).saveTo(dir.filePath("wifi.etikett")));
+        const QString set = dir.filePath("set.etikett");
+        QCOMPARE(run({"sets", "make", dir.filePath("name.etikett"), dir.filePath("wifi.etikett"), "--name", "Mine", "-o", set}), 1);
+        QVERIFY(!QFile::exists(set));
+        QCOMPARE(run({"sets", "make", dir.filePath("name.etikett"), "--name", "Mine", "-o", set}), 0);
+        QCOMPARE(run({"check", set}), 0);
+        QCOMPARE(run({"print", set, "--simulate"}), 1);
+        QCOMPARE(run({"sets", "add", set}), 0);
+        QCOMPARE(run({"sets", "--json"}, &out), 0);
+        QCOMPARE(QJsonDocument::fromJson(out)["sets"][0]["name"].toString(), QString("Mine"));
+        QCOMPARE(run({"templates"}, &out), 0);
+        QVERIFY(out.startsWith("Mine"));
+        QCOMPARE(run({"sets", "remove", "mine"}), 0);
+        QCOMPARE(run({"sets"}, &out), 0);
+        QVERIFY(!out.contains("Mine"));
         QCOMPARE(run({"symbols", "plug", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["symbols"].toArray().first().toString(), QString("plug"));
     }

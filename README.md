@@ -18,6 +18,7 @@ A native [Omarchy](https://omarchy.org) app that follows your theme and works fr
 - **Codes that scan.** Etikett reads its own QR and barcodes back, and warns you when a phone couldn't.
 - **Things make room.** Add a code to a label, and the text moves aside.
 - **Batches.** Paste a table and `{Name}` differs on every label. `{n:00}` counts, `{date+5d}` is five days from now.
+- **Sets to share.** Put your labels in one file for someone else, or add theirs.
 - **No pairing, no save button.** Turn the printer on and print. Every label is kept in the library.
 
 ## More than 100 templates
@@ -27,6 +28,14 @@ For cables, consoles, computers, the kitchen, storage, the workshop, plants and 
 <img src="docs/templates.png" alt="Sixteen of the templates">
 
 <img src="docs/library.png" alt="The library">
+
+## Share your labels
+
+<img src="docs/sets.png" alt="Labels for spice jars, moving boxes, and screws and bolts">
+
+Made a good set of labels? Press **Share** in the library, and they go into one file. Whoever opens it gets them as a group in their own library. Etikett warns you when there is a Wi-Fi password among them.
+
+[Get a set](sets), or add yours with a pull request.
 
 ## Install
 
@@ -70,6 +79,7 @@ etikett print --qr "https://omarchy.org" --text "Scan me"
 etikett print label.etikett --table people.csv
 etikett templates "USB-C cable" | sed 's/100 W/60 W/' | etikett print -
 etikett render --text "Look first" -o label.png
+etikett sets add spice-jars.etikett
 ```
 
 `etikett help` lists the rest. Every command takes `--json`, and `--simulate` prints to a pretend printer.

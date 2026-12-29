@@ -7,22 +7,30 @@ Rectangle {
     id: page
     color: Ui.bg
     signal closed()
+    signal share()
     readonly property string wanted: search.text.trim().toLowerCase()
-    // Everything, only one's own labels, or one group of templates.
+    // Everything, only one's own labels, one group of templates, or one set.
     property string filter: ""
     readonly property string own: "*"
-    readonly property var groups: library.templates.map(t => t.group).filter((g, i, all) => all.indexOf(g) === i)
+    // A set goes by its id, since it may be called what a group is called.
+    readonly property var groups: {
+        const all = []
+        for (const t of library.templates)
+            if (!all.some(g => g.key === (t.set || t.group)))
+                all.push({ key: t.set || t.group, text: t.group, set: t.set || "" })
+        return all
+    }
     readonly property var labels: filter && filter !== own ? [] : library.labels.filter(l => (l.name || "").toLowerCase().includes(wanted))
     readonly property var templates: filter === own ? []
-        : library.templates.filter(t => (!filter || t.group === filter) && (t.name + " " + t.group).toLowerCase().includes(wanted))
+        : library.templates.filter(t => (!filter || (t.set || t.group) === filter) && (t.name + " " + t.group).toLowerCase().includes(wanted))
     // The labels and then each group, with where its cards start.
     readonly property var sections: {
-        const all = labels.length ? [{ title: qsTr("Your labels"), from: 0, items: labels, own: true }] : []
+        const all = labels.length ? [{ title: qsTr("Your labels"), from: 0, items: labels, own: true, set: "" }] : []
         let from = labels.length
         for (const group of groups) {
-            const items = templates.filter(t => t.group === group)
+            const items = templates.filter(t => (t.set || t.group) === group.key)
             if (items.length)
-                all.push({ title: group, from: from, items: items, own: false })
+                all.push({ title: group.text, from: from, items: items, own: false, set: group.set })
             from += items.length
         }
         return all
@@ -39,6 +47,11 @@ Rectangle {
         library.remove(id)
         noted = library.canRestore
     }
+    function removeSet(id) {
+        filter = ""
+        library.removeSet(id)
+        noted = library.canRestore
+    }
     readonly property int across: Math.max(2, Math.floor((width - 64 + 16) / 236))
     readonly property real cardWidth: Math.floor((width - 64 - (across - 1) * 16) / across)
 
@@ -50,14 +63,21 @@ Rectangle {
         flick.contentY = 0
         search.forceActiveFocus()
     }
+    function takeFocus() { search.forceActiveFocus() }
     function pick(index) {
         if (index < labels.length)
             library.open(labels[index].id)
         else if (index < count)
-            library.useTemplate(templates[index - labels.length].index)
+            use(templates[index - labels.length])
         else
             return
         closed()
+    }
+    function use(template) {
+        if (template.set)
+            library.useFromSet(template.set, template.index)
+        else
+            library.useTemplate(template.index)
     }
     // The card above or below, in whichever group that is.
     function step(rows) {
@@ -184,7 +204,8 @@ Rectangle {
                 // The page gets its keys before the field makes something of them.
                 Keys.forwardTo: page
             }
-            Btn { glyph: "folder-open"; text: qsTr("Import"); onClicked: files.open("label", "import") }
+            Btn { objectName: "share"; visible: library.labels.length > 0; enabled: page.labels.length > 0; glyph: "share-2"; text: page.width < 860 ? "" : qsTr("Share"); hint: qsTr("Put your labels in one file, for someone else"); onClicked: page.share() }
+            Btn { glyph: "folder-open"; text: page.width < 860 ? "" : qsTr("Import"); hint: qsTr("Labels and sets from a file"); onClicked: files.open("label", "import") }
             Btn { primary: true; glyph: "plus"; text: qsTr("New label"); onClicked: { library.save(); editor.newLabel(); page.closed() } }
             Btn { quiet: true; glyph: "x"; hint: qsTr("Close"); keys: "Esc"; onClicked: page.closed() }
         }
@@ -195,7 +216,7 @@ Rectangle {
             Layout.bottomMargin: 14
             spacing: 6
             Repeater {
-                model: [{ key: "", text: qsTr("All") }].concat(library.labels.length ? [{ key: page.own, text: qsTr("Your labels") }] : [], page.groups.map(g => ({ key: g, text: g })))
+                model: [{ key: "", text: qsTr("All") }].concat(library.labels.length ? [{ key: page.own, text: qsTr("Your labels") }] : [], page.groups)
                 Chip {
                     required property int index
                     required property var modelData
@@ -230,7 +251,14 @@ Rectangle {
                         width: parent.width
                         spacing: 10
                         bottomPadding: 10
-                        Txt { width: parent.width; text: section.modelData.title; color: Ui.dim }
+                        Row {
+                            width: parent.width
+                            height: 20
+                            spacing: 8
+                            Glyph { visible: section.modelData.set !== ""; anchors.verticalCenter: parent.verticalCenter; name: "layers"; size: 13; color: Ui.dim }
+                            Txt { width: Math.min(implicitWidth, parent.width - 60); anchors.verticalCenter: parent.verticalCenter; text: section.modelData.title; color: Ui.dim; elide: Text.ElideRight }
+                            Btn { objectName: section.modelData.set ? "removeSet" : ""; visible: section.modelData.set !== ""; implicitHeight: 24; anchors.verticalCenter: parent.verticalCenter; quiet: true; danger: true; glyph: "trash"; glyphSize: 13; hint: qsTr("Remove this set"); focusPolicy: Qt.NoFocus; onClicked: page.removeSet(section.modelData.set) }
+                        }
                         Flow {
                             width: parent.width
                             spacing: 16
@@ -243,6 +271,7 @@ Rectangle {
                                     info: modelData
                                     own: section.modelData.own
                                     picture: own ? "image://etikett/label/" + modelData.id + "?" + modelData.stamp
+                                                 : modelData.set ? "image://etikett/set/" + modelData.set + "/" + modelData.index + "?" + modelData.stamp
                                                  : "image://etikett/template/" + modelData.index + "?" + translator.language
                                 }
                             }
