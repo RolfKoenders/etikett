@@ -31,7 +31,7 @@ For cables, consoles, computers, the kitchen, storage, the workshop, plants and 
 
 ## Share your labels
 
-<img src="docs/sets.png" alt="Labels for spice jars, moving boxes, and screws and bolts">
+<img src="docs/sets.png" alt="Labels for TVs and consoles, a home network, chargers, spice jars, moving boxes, and screws and bolts">
 
 Made a good set of labels? Press **Share** in the library, and they go into one file. Whoever opens it gets them as a group in their own library. Etikett warns you when there is a Wi-Fi password among them.
 

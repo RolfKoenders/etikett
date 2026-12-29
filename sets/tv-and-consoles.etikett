@@ -1,0 +1,900 @@
+{
+  "etikett": 1,
+  "name": "TV and consoles",
+  "labels": [
+    {
+      "etikett": 1,
+      "name": "Apple TV",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "tv",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Apple\nTV",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Chromecast",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "cast",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Chromecast",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Google TV",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "tv",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Google\nTV",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Fire TV",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "tv",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Fire TV",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Nvidia Shield",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "shield",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Nvidia\nShield",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "PS5",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "gamepad-2",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "PS5",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "PS4",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "gamepad-2",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "PS4",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Xbox Series X",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "gamepad",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Xbox\nSeries X",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Xbox Series S",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "gamepad",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Xbox\nSeries S",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Xbox One",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "gamepad",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Xbox\nOne",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Switch",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "gamepad-directional",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Switch",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Switch 2",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "gamepad-directional",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Switch 2",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Wii",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "joystick",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Wii",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Steam Deck",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "gamepad-2",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Steam\nDeck",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Retro console",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "joystick",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Retro\nconsole",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Gaming PC",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "monitor",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Gaming\nPC",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "TV",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "tv",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "TV",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Soundbar",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "speaker",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Soundbar",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Receiver",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "radio-receiver",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Receiver",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Subwoofer",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "speaker",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Subwoofer",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Turntable",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "turntable",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Turntable",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Projector",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "projector",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Projector",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Disc player",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "disc-3",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Disc\nplayer",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0,
+          "valign": 1
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "TV box",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "satellite-dish",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "TV box",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "HDMI input 1",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "1",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "HDMI",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "input",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "HDMI input 2",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "2",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "HDMI",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "input",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "HDMI input 3",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "3",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "HDMI",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "input",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "HDMI input 4",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "4",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "HDMI",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "input",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "HDMI ARC",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "ARC",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "HDMI",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "sound",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    }
+  ]
+}

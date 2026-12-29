@@ -4,6 +4,9 @@ A set is one `.etikett` file with many labels in it. Download one, open it with 
 
 | | Labels |
 | --- | --- |
+| [TV and consoles](tv-and-consoles.etikett) | 29 for what is behind the TV: streaming boxes, consoles, sound, and the HDMI inputs |
+| [Home network](home-network.etikett) | 30 for routers, servers, cameras, and ports 1 to 8. Change the addresses to yours |
+| [Chargers and adapters](chargers-and-adapters.etikett) | 31 by watts, by volts and amps, or by what they charge |
 | [Spice jars](spice-jars.etikett) | 24 herbs and spices, all in one size |
 | [Moving boxes](moving-boxes.etikett) | 12 rooms, numbered from box 1 up |
 | [Screws and bolts](screws-and-bolts.etikett) | 25 sizes of bolts, nuts, wood screws and wall plugs |

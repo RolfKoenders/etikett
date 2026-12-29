@@ -1,0 +1,1415 @@
+{
+  "etikett": 1,
+  "name": "Chargers and adapters",
+  "labels": [
+    {
+      "etikett": 1,
+      "name": "USB-C 20 W",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "20\nW",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "USB-C",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "USB-C 30 W",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "30\nW",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "USB-C",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "USB-C 45 W",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "45\nW",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "USB-C",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "USB-C 65 W",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "65\nW",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "USB-C",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "USB-C 100 W",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "100\nW",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "USB-C",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "USB-C 140 W",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "140\nW",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "USB-C",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "USB-C 240 W",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "240\nW",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "USB-C",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "5 V 1 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "5\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "1 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "5 V 2 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "5\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "2 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "5 V 3 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "5\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "3 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "9 V 1 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "9\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "1 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "9 V 2 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "9\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "2 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "12 V 1 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "12\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "1 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "12 V 2 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "12\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "2 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "12 V 3 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "12\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "3 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "12 V 5 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "12\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "5 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "15 V 3 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "15\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "3 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "19 V 3.4 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "19\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "3.4 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "24 V 2 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "24\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "2 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "48 V 2 A",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "48\nV",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "2 A",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "adapter",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Laptop charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "laptop",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Laptop",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Phone charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "smartphone",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Phone",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Tablet charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "tablet",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Tablet",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Watch charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "watch",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Watch",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Headset charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "headphones",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Headset",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Camera charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "camera",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Camera",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Drone charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "drone",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Drone",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Shaver charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "plug",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Shaver",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Brush charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "toothbrush",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Brush",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Bike charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "zap",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Bike",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Light charger",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "flashlight",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Light",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "charger",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    }
+  ]
+}

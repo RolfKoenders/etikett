@@ -1,0 +1,1264 @@
+{
+  "etikett": 1,
+  "name": "Home network",
+  "labels": [
+    {
+      "etikett": 1,
+      "name": "Router",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "router",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Router",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "192.168.1.1",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Modem",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "globe",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Modem",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "internet",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Fiber",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "globe",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Fiber",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "do not bend",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Switch",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "network",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Switch",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "8 ports",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Wi-Fi",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "wifi",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Wi-Fi",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "access point",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Mesh",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "wifi",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Mesh",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "upstairs",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "NAS",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "hard-drive",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "NAS",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "192.168.1.10",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Server",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "server",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Server",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "192.168.1.20",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Mini PC",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "cpu",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Mini PC",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "192.168.1.21",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Raspberry Pi",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "cpu",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Raspberry\nPi",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0,
+          "valign": 1
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Home Assistant",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "house-wifi",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Home\nAssistant",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 80,
+          "align": 0,
+          "valign": 1
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Pi-hole",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "shield-check",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Pi-hole",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "DNS",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Firewall",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "shield",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Firewall",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "protects it all",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Camera",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "cctv",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Camera",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "outside",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Doorbell",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "bell-ring",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Doorbell",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "PoE",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Lights",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "lightbulb",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Lights",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "bridge",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Climate",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "thermometer",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Climate",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "thermostat",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Printer",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "printer",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "Printer",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "192.168.1.30",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "UPS",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "symbol",
+          "symbol": "battery-charging",
+          "x": 16,
+          "y": 24,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "type": "text",
+          "text": "UPS",
+          "x": 92,
+          "y": 16,
+          "w": 132,
+          "h": 46,
+          "align": 0,
+          "valign": 2
+        },
+        {
+          "type": "text",
+          "text": "battery backup",
+          "x": 92,
+          "y": 70,
+          "w": 132,
+          "h": 26,
+          "align": 0,
+          "bold": false,
+          "valign": 0
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "WAN",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "WAN",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Modem",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "internet in",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "LAN",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "LAN",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Switch",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "network out",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "PoE port",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "PoE",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "48 V",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "with power",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Port 1",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "1",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Port",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "on the switch",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Port 2",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "2",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Port",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "on the switch",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Port 3",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "3",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Port",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "on the switch",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Port 4",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "4",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Port",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "on the switch",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Port 5",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "5",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Port",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "on the switch",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Port 6",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "6",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Port",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "on the switch",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Port 7",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "7",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Port",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "on the switch",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "etikett": 1,
+      "name": "Port 8",
+      "length": 30,
+      "width": 14,
+      "paper": 0,
+      "tint": "white",
+      "elements": [
+        {
+          "type": "shape",
+          "form": "rounded",
+          "filled": true,
+          "corner": 12,
+          "x": 16,
+          "y": 12,
+          "w": 92,
+          "h": 88
+        },
+        {
+          "type": "text",
+          "text": "8",
+          "x": 24,
+          "y": 24,
+          "w": 76,
+          "h": 64,
+          "align": 1,
+          "invert": true
+        },
+        {
+          "type": "text",
+          "text": "Port",
+          "x": 118,
+          "y": 18,
+          "w": 106,
+          "h": 48,
+          "align": 0
+        },
+        {
+          "type": "text",
+          "text": "on the switch",
+          "x": 118,
+          "y": 70,
+          "w": 106,
+          "h": 26,
+          "align": 0,
+          "bold": false
+        }
+      ]
+    }
+  ]
+}
