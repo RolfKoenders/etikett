@@ -13,7 +13,7 @@ Sheet {
     // Those of a group, or all of them that have the words.
     function show(which) {
         group = which
-        grid.model = which < 0 ? etikett.symbols(search.text) : groups[which].symbols
+        grid.model = which < 0 ? etikett.symbols(search.text, translator.language) : groups[which].symbols
         grid.currentIndex = 0
         grid.positionViewAtBeginning()
     }
@@ -33,7 +33,7 @@ Sheet {
         objectName: "symbolSearch"
         Layout.fillWidth: true
         glyph: "search"
-        placeholderText: qsTr("Search 2,200 symbols, in English: plug, cat, winter")
+        placeholderText: qsTr("Search 2,200 symbols: plug, cat, winter")
         onTextEdited: sheet.show(-1)
         onAccepted: sheet.choose()
         Keys.onPressed: event => {

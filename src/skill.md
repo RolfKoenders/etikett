@@ -22,7 +22,7 @@ etikett templates                                            # more than 100 des
 etikett sets                                                 # sets of labels others made; `templates` has theirs too
 etikett sets add spices.etikett                              # add a set to the library
 etikett sets make a.etikett b.etikett --name "Spices" -o spices.etikett   # many labels in one file, to share
-etikett symbols plug                                         # names of symbols
+etikett symbols plug                                         # names of symbols, in English or the desktop's language
 etikett status --json                                        # battery, and what keeps it from printing
 ```
 

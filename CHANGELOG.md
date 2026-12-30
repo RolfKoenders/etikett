@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The library shows the labels you deleted, and puts them back, until you empty the trash.
+- Find symbols in Dutch too: "koffie", "kabel" and "kerstmis" show what you mean, in the window and with `etikett symbols`. English words keep working.
 
 ## 0.1.0
 

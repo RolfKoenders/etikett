@@ -7,6 +7,7 @@
 #include "printer.h"
 #include "simulator.h"
 #include "symbols.h"
+#include "translator.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
@@ -427,9 +428,9 @@ int templates(const QStringList &arguments) {
 
 int symbols(const QStringList &arguments) {
     Options options("symbols", "The names of symbols, best match first.", false);
-    options.parser.addPositionalArgument("words", "What to look for, in English.", "[words]");
+    options.parser.addPositionalArgument("words", "What to look for, in English or the language of your desktop.", "[words]");
     options.parser.process(arguments);
-    const QStringList found = Symbols::search(options.parser.positionalArguments().mid(1).join(' '));
+    const QStringList found = Symbols::search(options.parser.positionalArguments().mid(1).join(' '), Translator().language());
     if (found.isEmpty())
         return fail("No symbol by that name.");
     say(options.parser.isSet("json"), {{"symbols", QJsonArray::fromStringList(found)}}, found.join('\n'));

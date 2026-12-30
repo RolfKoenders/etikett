@@ -30,8 +30,8 @@ void App::expose(QQmlEngine *engine) {
     context->setContextProperty("quickText", QString());
 }
 
-QStringList App::symbols(const QString &search) const {
-    return Symbols::search(search);
+QStringList App::symbols(const QString &search, const QString &language) const {
+    return Symbols::search(search, language);
 }
 
 QVariantList App::symbolGroups() const {

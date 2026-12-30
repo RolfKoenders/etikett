@@ -22,7 +22,7 @@ public:
     // name and symbols of each, with those used before in front.
     Q_INVOKABLE QVariantList symbolGroups() const;
     Q_INVOKABLE void symbolUsed(const QString &name);
-    Q_INVOKABLE QStringList symbols(const QString &search) const;
+    Q_INVOKABLE QStringList symbols(const QString &search, const QString &language) const;
     Q_INVOKABLE QStringList fonts() const;
     // The text a phone joins a network with.
     Q_INVOKABLE QString wifiCode(const QString &network, const QString &password, bool hidden) const;
