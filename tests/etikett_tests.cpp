@@ -2291,6 +2291,41 @@ private slots:
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }
 
+    void aPrintButtonThatWaitsOpensNothing() {
+        Window w;
+        QVERIFY(w.window);
+        w.app.editor.add("text", {{"text", "Salt"}});
+        w.app.library.save();
+        w.press(Qt::Key_O);
+        auto *root = w.window->contentItem();
+        QQuickItem *page = item(root, "libraryPage");
+        QTRY_VERIFY(page->isVisible());
+        QTest::qWait(300);
+        // A print that waits for a printer that isn't there.
+        w.link.present = false;
+        w.app.printer.disconnectPrinter();
+        w.app.printer.print(w.app.editor.pages(true), 1, 0);
+        QVERIFY(page->property("busy").toBool());
+        QTest::qWait(100);
+        QQuickItem *button = item(page, "printCard");
+        const auto middle = [&] { return button->mapToScene({button->width() / 2, button->height() / 2}).toPoint(); };
+        QTest::mouseMove(w.window, middle());
+        QTRY_VERIFY(button->isVisible() && !button->isEnabled());
+        QTest::mouseClick(w.window, Qt::LeftButton, {}, middle());
+        QVERIFY(page->isVisible());
+        QVERIFY(!w.sheet("printSheet")->property("visible").toBool());
+        // Nor does it change a selection.
+        w.press(Qt::Key_Insert);
+        QCOMPARE(page->property("picks").toList().size(), 1);
+        QTest::qWait(600); // not a double click
+        for (const auto with : {Qt::NoModifier, Qt::ControlModifier}) {
+            QTest::mouseClick(w.window, Qt::LeftButton, with, middle());
+            QCOMPARE(page->property("picks").toList().size(), 1);
+        }
+        QVERIFY(page->property("busy").toBool());
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
     void aWholeSetPrintsFromTheLibrary() {
         Window w;
         QVERIFY(w.window);

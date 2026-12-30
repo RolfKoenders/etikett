@@ -251,7 +251,10 @@ Rectangle {
                 focusPolicy: Qt.NoFocus
                 onClicked: { page.current = card.place; page.flip(card.info) }
             }
+            // A button that is off lets a click through, and the card would take it.
+            MouseArea { anchors.fill: buttons; visible: buttons.visible }
             Row {
+                id: buttons
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: 6
