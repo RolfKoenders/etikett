@@ -35,7 +35,7 @@ Sheet {
     onRollChanged: if (visible) look()
     // With a choice of paper there is less room for the rest.
     readonly property bool choosing: fromLibrary && rolls.length > 1
-    readonly property int told: choosing ? 2 : 4
+    readonly property int told: choosing ? 1 : 4
     // Of every label in a batch, not only the one in view.
     property var troubles: []
     function look() { troubles = fromLibrary ? left.concat(rolls.length ? rolls[roll].problems : []) : whole && editor.records > 1 ? editor.batchProblems() : editor.problems }
