@@ -356,7 +356,7 @@ void Printer::look() {
              const QByteArray problem = Protocol::statusProblem(status);
              // A closed cover or a new roll clears its own complaint, but not
              // one about a print that still waits to be continued.
-             if (!problem.isEmpty() || (remaining() == 0 && m_problem != "nothing" && m_problem != "endless"))
+             if (!problem.isEmpty() || (remaining() == 0 && m_problem != "nothing"))
                  m_problem = problem;
              if (m_state == State::Greeting) {
                  setState(State::Ready);

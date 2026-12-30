@@ -2245,6 +2245,23 @@ private slots:
         QVERIFY(!note->isVisible());
         w.press(Qt::Key_Return);
         QTRY_COMPARE(w.link.printer.prints.size(), 1);
+        // Nor does the test label print on it, and nothing of that stays behind.
+        QTRY_COMPARE(w.app.printer.state(), QString("ready"));
+        w.app.editor.setPaper(Label::Continuous);
+        w.press(Qt::Key_P);
+        QObject *printerSheet = w.sheet("printerSheet");
+        QTRY_VERIFY(printerSheet->property("opened").toBool());
+        auto *content = printerSheet->property("contentItem").value<QQuickItem *>();
+        const QQuickItem *test = item(content, "printTestLabel"), *why = item(content, "testLabelStatus");
+        QVERIFY(test && why);
+        QVERIFY(!test->isEnabled() && why->isVisible());
+        QTest::qWait(300);
+        w.shot("test-label-endless");
+        w.app.editor.setPaper(Label::Gap);
+        QVERIFY(test->isEnabled() && !why->isVisible());
+        QVERIFY(w.app.printer.problem().isEmpty());
+        w.press(Qt::Key_Escape);
+        QTRY_VERIFY(!printerSheet->property("visible").toBool());
         // A new label is on the paper of the last one, but not on endless.
         w.app.editor.setPaper(Label::Continuous);
         w.app.editor.newLabel();
