@@ -605,6 +605,38 @@ private slots:
         QVERIFY(ink.width() > 100 || ink.height() > 30);
     }
 
+    void typedLinesStayWhole_data() {
+        QTest::addColumn<QString>("text");
+        QTest::addColumn<QSize>("size");
+        QTest::addColumn<int>("rows");
+        QTest::newRow("larger in three") << "USB-C kabel\n100 W, 2 meter" << QSize(208, 88) << 2;
+        QTest::newRow("tall box") << "USB-C kabel\n100 W, 2 meter" << QSize(208, 300) << 2;
+        QTest::newRow("too small to read") << "one two three four\nfive six seven" << QSize(80, 300) << 0;
+        QTest::newRow("no line break") << "USB-C kabel 100 W, 2 meter" << QSize(208, 88) << 0;
+    }
+    void typedLinesStayWhole() {
+        QFETCH(QString, text);
+        QFETCH(QSize, size);
+        QFETCH(int, rows);
+        const ElementMap e = labelWith({{{"type", "text"}, {"text", text}, {"w", size.width()}, {"h", size.height()}}}).elements.first();
+        QString problem;
+        const QImage dots = Render::element({}, e, 0, &problem);
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        // Rows of letters, with white between them.
+        int found = 0;
+        bool inside = false;
+        for (int y = 0; y < dots.height(); ++y) {
+            const uchar *row = dots.constScanLine(y);
+            const bool ink = std::find(row, row + dots.width(), uchar(0)) != row + dots.width();
+            found += ink && !inside;
+            inside = ink;
+        }
+        if (rows)
+            QCOMPARE(found, rows);
+        else // broken up, for larger letters
+            QVERIFY2(found > text.count('\n') + 1, qPrintable(QString::number(found)));
+    }
+
     void theSameLabelGivesTheSameDots() {
         // Whatever the window has drawn in the meantime, in any size.
         const Label label = labelWith({{{"type", "text"}, {"text", "Tea q"}, {"x", 16}, {"y", 12}, {"w", 208}, {"h", 88}}});

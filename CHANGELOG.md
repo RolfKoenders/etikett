@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The library shows the labels you deleted, and puts them back, until you empty the trash.
+- Lines you typed with Enter stay whole when the text grows to fit its box, as long as it stays readable.
 
 ## 0.1.0
 
