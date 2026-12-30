@@ -38,6 +38,7 @@ const char kHelp[] =
     "  etikett print <label>          Print a .etikett file, a label from the library by name, or - for JSON\n"
     "                                 from standard input\n"
     "  etikett print --text <text>    Print a line of text, or with --qr a QR code\n"
+    "  etikett print --list <file>    Print a label for each line of a text file\n"
     "  etikett render <label> -o f    Draw it to a PNG instead\n"
     "  etikett check <label>          Say what is wrong with it\n"
     "  etikett list                   The labels in the library\n"
@@ -66,13 +67,16 @@ struct Options {
         parser.addOption({"qr", "Content for a QR code.", "content"});
         parser.addOption({"size", "Paper in mm, for --text and --qr.", "LxW", "30x14"});
         parser.addOption({"set", "Fill in {Name} on the label. Can be repeated.", "Name=value"});
-        parser.addOption({"table", "A CSV file, for one label per row.", "file"});
+        parser.addOption({"table", "A CSV file with names in its first row, for one label per row.", "file"});
+        parser.addOption({"list", "A text file, for one label per line. {1} on the label is the line.", "file"});
     }
 };
 
 bool readLabel(const QCommandLineParser &parser, Label *label, QString *error) {
     const QStringList arguments = parser.positionalArguments().mid(1);
-    const bool made = parser.isSet("text") || parser.isSet("qr");
+    // A list needs no label: then its lines are all there is on them.
+    const bool lines = parser.isSet("list") && arguments.isEmpty() && !parser.isSet("text") && !parser.isSet("qr");
+    const bool made = parser.isSet("text") || parser.isSet("qr") || lines;
     if (made) {
         if (!arguments.isEmpty()) {
             *error = "Give a label, or --text and --qr, not both.";
@@ -89,8 +93,8 @@ bool readLabel(const QCommandLineParser &parser, Label *label, QString *error) {
         Editor editor;
         editor.load(blank);
         // The code makes room for itself in front of the text.
-        if (parser.isSet("text"))
-            editor.add("text", {{"text", parser.value("text").replace("\\n", "\n")}, {"align", parser.isSet("qr") ? 0 : 1}});
+        if (parser.isSet("text") || lines)
+            editor.add("text", {{"text", lines ? QString("{1}") : parser.value("text").replace("\\n", "\n")}, {"align", parser.isSet("qr") ? 0 : 1}});
         if (parser.isSet("qr"))
             editor.add("code", {{"text", parser.value("qr")}});
         *label = editor.label();
@@ -128,6 +132,21 @@ bool readLabel(const QCommandLineParser &parser, Label *label, QString *error) {
             return false;
     }
 
+    if (parser.isSet("table") && parser.isSet("list")) {
+        *error = "Give --table or --list, not both.";
+        return false;
+    }
+    if (parser.isSet("list")) {
+        QFile file(parser.value("list"));
+        if (!file.open(QIODevice::ReadOnly) || !Label::parseList(QString::fromUtf8(file.readAll()), &label->columns, &label->rows)) {
+            *error = QString("Can't read a list with at least one line from %1").arg(file.fileName());
+            return false;
+        }
+        if (!label->uses("1")) {
+            *error = "The label has no {1} on it, where the lines of the list go.";
+            return false;
+        }
+    }
     if (parser.isSet("table")) {
         QFile file(parser.value("table"));
         if (!file.open(QIODevice::ReadOnly) || !Label::parseTable(QString::fromUtf8(file.readAll()), &label->columns, &label->rows)) {

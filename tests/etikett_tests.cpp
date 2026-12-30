@@ -528,6 +528,23 @@ private slots:
         QVERIFY(!Label::parseTable("", &columns, &rows));
     }
 
+    void listsNeedNoNames() {
+        QStringList columns;
+        QVector<QStringList> rows;
+        QVERIFY(Label::parseList("Salt\r\n\r\nPepper, black\n\"Vries\"\n", &columns, &rows));
+        QCOMPARE(columns, QStringList{"1"});
+        QCOMPARE(rows, QVector<QStringList>({{"Salt"}, {"Pepper, black"}, {"Vries"}}));
+        QVERIFY(Label::parseList("Salt", &columns, &rows));
+        QVERIFY(!Label::parseList("\n \n", &columns, &rows));
+
+        const Label label = labelWith({{{"type", "text"}, {"text", "{Name} {1}"}}});
+        QVERIFY(!label.startsWithNames(""));
+        QVERIFY(!label.startsWithNames("Salt\nPepper"));
+        QVERIFY(!label.startsWithNames("1\n2\n3"));
+        QVERIFY(label.startsWithNames("name\nAnna"));
+        QVERIFY(label.startsWithNames("Who, Desk\nAnna, 12"));
+    }
+
     // ---- What comes out of the head ----
 
     void linesPutTheLabelTheRightWayUp() {
@@ -1327,6 +1344,35 @@ private slots:
         QVERIFY(editor.batchProblems().first().startsWith("Label 2: "));
     }
 
+    void aListGivesOneLabelForEachLine() {
+        QTemporaryDir dir;
+        Editor editor;
+        editor.newLabel();
+        QVERIFY(editor.setTable("Name\nSalt, fine\nPepper", false));
+        QVERIFY(editor.isList());
+        QCOMPARE(editor.records(), 3);
+        QCOMPARE(editor.tableText(), QString("Name\nSalt, fine\nPepper"));
+        QCOMPARE(editor.label().elements[0]["text"].toString(), QString("{1}"));
+        QCOMPARE(editor.label().suggestedName(), QString("Name"));
+        // The first line was a name after all, and the label follows.
+        QVERIFY(editor.setTable("Name\nSalt\nPepper", true));
+        QVERIFY(!editor.isList());
+        QCOMPARE(editor.records(), 2);
+        QCOMPARE(editor.label().elements[0]["text"].toString(), QString("{Name}"));
+        QCOMPARE(editor.tableText(), QString("Name\nSalt\nPepper"));
+
+        // A text file can be a list. A CSV file has names.
+        for (const char *name : {"spices.txt", "spices.csv"})
+            QVERIFY(write(dir.filePath(name), "Salt\nPepper\nPaprika\n"));
+        editor.newLabel();
+        QVERIFY(editor.loadTable(QUrl::fromLocalFile(dir.filePath("spices.txt"))));
+        QCOMPARE(editor.records(), 3);
+        editor.newLabel();
+        QVERIFY(editor.loadTable(QUrl::fromLocalFile(dir.filePath("spices.csv"))));
+        QCOMPARE(editor.columns(), QStringList{"Salt"});
+        QCOMPARE(editor.records(), 2);
+    }
+
     void aBatchGivesOnePageForEachRow() {
         Editor editor;
         editor.newLabel();
@@ -1951,6 +1997,55 @@ private slots:
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }
 
+    void theFirstLineIsANameOrALabel() {
+        Window w;
+        QVERIFY(w.window);
+        Editor &editor = w.app.editor;
+        QObject *sheet = w.sheet("tableSheet");
+        QObject *choice = w.sheet("firstLine");
+        QVERIFY(sheet && choice);
+        const auto open = [&] {
+            QMetaObject::invokeMethod(sheet, "open");
+            QTRY_VERIFY(sheet->property("opened").toBool());
+        };
+        const auto paste = [&](const QString &text) {
+            QGuiApplication::clipboard()->setText(text);
+            w.press(Qt::Key_A, Qt::ControlModifier);
+            w.press(Qt::Key_V, Qt::ControlModifier);
+            QTest::qWait(250);
+        };
+        const auto use = [&] {
+            QMetaObject::invokeMethod(sheet, "done");
+            QTRY_VERIFY(!sheet->property("visible").toBool());
+        };
+        open();
+        paste("Who, Desk\nAnna, 12");
+        QCOMPARE(choice->property("value").toBool(), true);
+        w.shot("table");
+        paste("Salt\nPepper\nPaprika");
+        QCOMPARE(choice->property("value").toBool(), false);
+        w.shot("list");
+        use();
+        QCOMPARE(editor.records(), 3);
+        QTest::qWait(100);
+        w.shot("list-used");
+        w.press(Qt::Key_Escape);
+        QTest::qWait(100);
+        w.shot("list-batch");
+        // It is remembered, and can be turned around.
+        open();
+        QCOMPARE(choice->property("value").toBool(), false);
+        QMetaObject::invokeMethod(choice, "picked", Q_ARG(QVariant, true));
+        QCOMPARE(choice->property("value").toBool(), true);
+        use();
+        QCOMPARE(editor.columns(), QStringList{"Salt"});
+        QCOMPARE(editor.records(), 2);
+        open();
+        QCOMPARE(choice->property("value").toBool(), true);
+        use();
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
     void everySheetOpens() {
         Window w;
         QVERIFY(w.window);
@@ -2315,6 +2410,16 @@ private slots:
         QCOMPARE(run({"render", dir.filePath("name.etikett"), "--table", dir.filePath("names.csv"), "-o", dir.filePath("n.png"), "--scale", "2", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["files"].toArray().size(), 2);
         QCOMPARE(QImage(dir.filePath("n-2.png")).size(), QSize(480, 224));
+        // A list needs no names, and no label either.
+        QVERIFY(write(dir.filePath("spices.txt"), "Salt\nPepper, black\nPaprika\n"));
+        const QString spices = dir.filePath("spices.txt");
+        QCOMPARE(run({"print", "--list", spices, "--simulate", "--json"}, &out), 0);
+        QCOMPARE(QJsonDocument::fromJson(out)["printed"].toInt(), 3);
+        QCOMPARE(run({"print", "--text", "Jar: {1}", "--list", spices, "--simulate", "--json"}, &out), 0);
+        QCOMPARE(QJsonDocument::fromJson(out)["printed"].toInt(), 3);
+        QCOMPARE(run({"print", dir.filePath("name.etikett"), "--list", spices, "--simulate"}), 1);
+        QCOMPARE(run({"print", "--list", dir.filePath("nothere.txt"), "--simulate"}), 1);
+        QCOMPARE(run({"print", "--list", spices, "--table", dir.filePath("names.csv"), "--simulate"}), 1);
         QCOMPARE(run({"check", "--qr", QString(400, 'x')}), 1);
         QCOMPARE(run({"status", "--simulate", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["battery"].toInt(), 86);

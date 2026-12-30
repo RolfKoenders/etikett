@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The library shows the labels you deleted, and puts them back, until you empty the trash.
+- Paste a list and get a label for each line, without a row of names above it. In the terminal: `etikett print --list spices.txt`.
 
 ## 0.1.0
 

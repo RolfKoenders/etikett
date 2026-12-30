@@ -63,9 +63,10 @@ ApplicationWindow {
                 win.say(qsTr("That file isn't a picture Etikett can read"))
             else if (purpose === "import" && library.importFile(url))
                 libraryPage.visible = false
-            else if (purpose === "table")
-                tableSheet.show(editor.loadTable(url) ? editor.tableText() : "")
-            else if (purpose === "png")
+            else if (purpose === "table") {
+                const read = editor.loadTable(url)
+                tableSheet.show(read ? editor.tableText() : "", !read)
+            } else if (purpose === "png")
                 win.say(editor.exportPicture(url) ? qsTr("Exported") : qsTr("The picture can't be saved there"))
             else if (purpose === "label")
                 win.say(editor.exportLabel(url) ? qsTr("Exported") : qsTr("The label can't be saved there"))

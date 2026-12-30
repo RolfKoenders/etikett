@@ -73,6 +73,13 @@ public:
     // Rows of comma, semicolon or tab separated text, the first one naming the
     // columns, as spreadsheets copy and export them.
     static bool parseTable(const QString &text, QStringList *columns, QVector<QStringList> *rows);
+    // A list has no names: every line is a label, commas and all, and {1} on the
+    // label. That is what a column without a name is called in a table too.
+    static bool parseList(const QString &text, QStringList *columns, QVector<QStringList> *rows);
+    bool isList() const { return columns == QStringList{"1"}; }
+    // Whether the first line of a text looks like names: it has several cells, or
+    // one that the label asks for.
+    bool startsWithNames(const QString &text) const;
 };
 
 // Labels to share, in one file: {"etikett": 1, "name": …, "labels": […]}.

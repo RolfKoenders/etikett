@@ -36,6 +36,7 @@ class Editor : public QAbstractListModel {
     Q_PROPERTY(QStringList problems READ problems NOTIFY problemsChanged)
     Q_PROPERTY(int codeCount READ codeCount NOTIFY problemsChanged)
     Q_PROPERTY(QStringList columns READ columns NOTIFY changed)
+    Q_PROPERTY(bool isList READ isList NOTIFY changed)
     Q_PROPERTY(bool usesCounter READ usesCounter NOTIFY changed)
     Q_PROPERTY(int counterStart READ counterStart WRITE setCounterStart NOTIFY changed)
     Q_PROPERTY(int count READ count WRITE setCount NOTIFY changed)
@@ -82,6 +83,7 @@ public:
     QStringList problems() const;
     int codeCount() const;
     QStringList columns() const { return m_label.columns; }
+    bool isList() const { return m_label.isList(); }
     bool usesCounter() const { return m_label.uses("n"); }
     int counterStart() const { return m_label.counterStart; }
     void setCounterStart(int start);
@@ -150,7 +152,9 @@ public:
     // The date on the label is that of now again.
     Q_INVOKABLE void refreshTime();
 
-    Q_INVOKABLE bool setTable(const QString &text);
+    // With names in the first line, or a list with a label on every line.
+    Q_INVOKABLE bool setTable(const QString &text, bool names = true);
+    Q_INVOKABLE bool startsWithNames(const QString &text) const { return m_label.startsWithNames(text); }
     Q_INVOKABLE bool loadTable(const QUrl &file);
     Q_INVOKABLE void clearTable();
     Q_INVOKABLE QString tableText() const;
