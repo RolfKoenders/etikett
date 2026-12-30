@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QFile>
+#include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
@@ -36,6 +37,26 @@ const QMap<QString, Symbol> &all() {
     return symbols;
 }
 
+// What the symbols are called in a language, the usual word first. A regional
+// language without a file of its own takes the words of its base language.
+const QHash<QString, QStringList> &wordsIn(const QString &language) {
+    static QHash<QString, QHash<QString, QStringList>> languages;
+    const auto known = languages.constFind(language);
+    if (known != languages.constEnd())
+        return *known;
+    QHash<QString, QStringList> words;
+    for (const QString &code : {language, language.section('-', 0, 0)}) {
+        QFile file(":/i18n/symbols/" + code + ".json");
+        if (!file.open(QIODevice::ReadOnly))
+            continue;
+        const QJsonObject json = QJsonDocument::fromJson(file.readAll()).object();
+        for (auto it = json.begin(); it != json.end(); ++it)
+            words.insert(it.key(), it.value().toString().split(' ', Qt::SkipEmptyParts));
+        break;
+    }
+    return *languages.insert(language, words);
+}
+
 const QStringList &favorites() {
     static const QStringList names = QString(
         "star heart check x triangle-exclamation-point circle-exclamation-point ban zap flame snowflake droplets leaf sprout flower-2 sun moon "
@@ -57,9 +78,9 @@ bool Symbols::has(const QString &name) {
     return all().contains(name);
 }
 
-QStringList Symbols::search(const QString &text) {
+QStringList Symbols::search(const QString &text, const QString &language) {
     const QString wanted = text.simplified().toLower();
-    QStringList exact, starts, names, words;
+    QStringList exact, called, also, starts, names, words;
     if (wanted.isEmpty()) {
         for (const QString &name : favorites())
             if (has(name))
@@ -70,14 +91,20 @@ QStringList Symbols::search(const QString &text) {
         return exact + words;
     }
     const QStringList parts = wanted.split(' ');
+    const QHash<QString, QStringList> &translated = wordsIn(language);
     for (auto it = all().begin(); it != all().end(); ++it) {
         const QString &name = it.key();
-        const QString everything = name + ' ' + it->words;
+        const QStringList own = translated.value(name);
+        const QString everything = name + ' ' + it->words + ' ' + own.join(' ');
         const bool matches = std::all_of(parts.begin(), parts.end(), [&](const QString &p) { return everything.contains(p); });
         if (!matches)
             continue;
         if (name == wanted)
             exact << name;
+        else if (own.value(0) == wanted)
+            called << name;
+        else if (own.contains(wanted))
+            also << name;
         else if (name.startsWith(parts.first()))
             starts << name;
         else if (name.contains(parts.first()))
@@ -85,7 +112,7 @@ QStringList Symbols::search(const QString &text) {
         else
             words << name;
     }
-    return exact + starts + names + words;
+    return exact + called + also + starts + names + words;
 }
 
 QVector<QPair<QString, QStringList>> Symbols::groups() {
