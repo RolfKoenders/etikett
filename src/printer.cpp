@@ -1,5 +1,6 @@
 #include "printer.h"
 
+#include "label.h"
 #include "protocol.h"
 #include "simulator.h"
 
@@ -182,6 +183,8 @@ QString Printer::problem() const {
         return tr("Another Etikett is printing right now");
     if (m_problem == "nothing")
         return tr("There is nothing on the label to print");
+    if (m_problem == "endless")
+        return tr("Can't print on endless paper yet, it has no gap to stop at. Choose another paper");
     if (m_problem == "not-confirmed")
         return tr("The printer didn't confirm the label. Check whether it came out");
     return tr("The printer doesn't answer");
@@ -456,8 +459,13 @@ void Printer::print(const QVariantList &pages, int copies, int paper) {
     m_copies = qBound(1, copies, 99);
     m_paper = paper;
     m_done = 0;
+    // Every print ends with a search for the next gap, and on endless paper that
+    // feeds some 30 cm. Until another way is tried on the printer, it's refused.
+    const bool endless = paper == Label::Continuous;
+    if (endless)
+        m_pages.clear();
     if (m_pages.isEmpty()) {
-        m_problem = "nothing";
+        m_problem = endless ? "endless" : "nothing";
         emit changed();
         emit failed(m_problem);
         return;

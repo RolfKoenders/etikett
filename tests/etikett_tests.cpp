@@ -922,6 +922,23 @@ private slots:
         QCOMPARE(link.opens, 1);
     }
 
+    void endlessPaperIsRefused() {
+        SimulatedLink link(0);
+        Printer printer(&link, nullptr, 0);
+        QSignalSpy failed(&printer, &Printer::failed), finished(&printer, &Printer::finished);
+        printer.print(onePage(), 1, Label::Continuous);
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(printer.problemName(), QByteArray("endless"));
+        QVERIFY(printer.problem().contains("endless paper"));
+        QCOMPARE(printer.remaining(), 0);
+        QCOMPARE(link.opens, 0);
+        // On other paper it goes on as always.
+        printer.print(onePage(), 1, Label::Gap);
+        QVERIFY(finished.wait());
+        QCOMPARE(link.printer.prints.size(), 1);
+        QVERIFY(printer.problem().isEmpty());
+    }
+
     void aNewRollGoesOnWithTheLabelThatFailed() {
         SimulatedLink link(0);
         link.printer.stock = 2;
@@ -2243,6 +2260,61 @@ private slots:
         QCOMPARE(w.warnings, QStringList());
     }
 
+    void anEndlessLabelOpensAndSaysWhyItWontPrint() {
+        Window w;
+        QVERIFY(w.window);
+        auto *root = w.window->contentItem();
+        Label label = labelWith({{{"type", "text"}, {"text", "Tea"}, {"x", 20}, {"y", 20}, {"w", 180}, {"h", 70}}});
+        w.app.editor.load(label);
+        QQuickItem *note = item(root, "endlessPaper");
+        QVERIFY(note && !note->isVisible());
+        w.shot("paper");
+        label.paper = Label::Continuous;
+        w.app.editor.load(label);
+        QCOMPARE(w.app.editor.paper(), int(Label::Continuous));
+        QTRY_VERIFY(note->isVisible());
+        w.shot("endless");
+        w.press(Qt::Key_Space);
+        QObject *sheet = w.sheet("printSheet");
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        QVERIFY(!sheet->property("possible").toBool());
+        const auto *status = item(sheet->property("contentItem").value<QQuickItem *>(), "printStatus");
+        QVERIFY(status->property("text").toString().contains("endless paper"));
+        w.shot("print-endless");
+        w.press(Qt::Key_Return);
+        QVERIFY(sheet->property("opened").toBool());
+        // Other paper is all it takes.
+        w.app.editor.setPaper(Label::Gap);
+        QVERIFY(!note->isVisible());
+        w.press(Qt::Key_Return);
+        QTRY_COMPARE(w.link.printer.prints.size(), 1);
+        // Nor does the test label print on it, and nothing of that stays behind.
+        QTRY_COMPARE(w.app.printer.state(), QString("ready"));
+        w.app.editor.setPaper(Label::Continuous);
+        w.press(Qt::Key_P);
+        QObject *printerSheet = w.sheet("printerSheet");
+        QTRY_VERIFY(printerSheet->property("opened").toBool());
+        auto *content = printerSheet->property("contentItem").value<QQuickItem *>();
+        const QQuickItem *test = item(content, "printTestLabel"), *why = item(content, "testLabelStatus");
+        QVERIFY(test && why);
+        QVERIFY(!test->isEnabled() && why->isVisible());
+        QTest::qWait(300);
+        w.shot("test-label-endless");
+        w.app.editor.setPaper(Label::Gap);
+        QVERIFY(test->isEnabled() && !why->isVisible());
+        QVERIFY(w.app.printer.problem().isEmpty());
+        w.press(Qt::Key_Escape);
+        QTRY_VERIFY(!printerSheet->property("visible").toBool());
+        // A new label is on the paper of the last one, but not on endless.
+        w.app.editor.setPaper(Label::Continuous);
+        w.app.editor.newLabel();
+        QCOMPARE(w.app.editor.paper(), int(Label::Gap));
+        w.app.editor.setPaper(Label::BlackMark);
+        w.app.editor.newLabel();
+        QCOMPARE(w.app.editor.paper(), int(Label::BlackMark));
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
     void oneLabelOfABatchPrintsInPlace() {
         Window w;
         QVERIFY(w.window);
@@ -2378,6 +2450,14 @@ private slots:
         QCOMPARE(run({"status", "--simulate", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["battery"].toInt(), 86);
         QCOMPARE(run({"list"}, &out), 0);
+        Label endless = labelWith({{{"type", "text"}, {"text", "Tea"}}});
+        QVERIFY(endless.saveTo(dir.filePath("gap.etikett")));
+        QCOMPARE(run({"check", dir.filePath("gap.etikett")}), 0);
+        endless.paper = Label::Continuous;
+        QVERIFY(endless.saveTo(dir.filePath("endless.etikett")));
+        QCOMPARE(run({"check", dir.filePath("endless.etikett")}, &out), 1);
+        QVERIFY(out.contains("endless paper"));
+        QCOMPARE(run({"print", dir.filePath("endless.etikett"), "--simulate", "--force"}), 1);
         // From a template to a print without a file.
         QCOMPARE(run({"templates", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["templates"].toArray().size(), Library::starters().size());

@@ -183,6 +183,14 @@ QStringList problemsOf(const Label &label) {
     return problems;
 }
 
+// Printing refuses such paper by itself, also with --force.
+QStringList problemsAndPaperOf(const Label &label) {
+    QStringList problems = problemsOf(label);
+    if (label.paper == Label::Continuous)
+        problems.prepend("Can't print on endless paper yet, it has no gap to stop at. Choose another paper");
+    return problems;
+}
+
 std::unique_ptr<Link> makeLink(bool simulate) {
     if (simulate)
         return std::make_unique<SimulatedLink>();
@@ -282,7 +290,7 @@ int check(const QStringList &arguments) {
         const LabelSet set = LabelSet::fromFile(files.first(), &error);
         QStringList problems;
         for (const Label &one : set.labels)
-            for (const QString &problem : problemsOf(one))
+            for (const QString &problem : problemsAndPaperOf(one))
                 problems << one.name + ": " + problem;
         if (error.isEmpty()) {
             say(options.parser.isSet("json"), {{"ok", problems.isEmpty()}, {"labels", set.labels.size()}, {"problems", QJsonArray::fromStringList(problems)}},
@@ -295,7 +303,7 @@ int check(const QStringList &arguments) {
     }
     if (!readLabel(options.parser, &label, &error))
         return fail(error);
-    const QStringList problems = problemsOf(label);
+    const QStringList problems = problemsAndPaperOf(label);
     say(options.parser.isSet("json"), {{"ok", problems.isEmpty()}, {"problems", QJsonArray::fromStringList(problems)}},
         problems.isEmpty() ? "Nothing wrong." : problems.join('\n'));
     return problems.isEmpty() ? 0 : 1;
