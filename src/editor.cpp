@@ -219,7 +219,9 @@ void Editor::newLabel() {
     Label label;
     label.length = m_label.length;
     label.width = m_label.width;
-    label.paper = m_label.paper;
+    // Not endless, which can't be printed yet.
+    if (m_label.paper != Label::Continuous)
+        label.paper = m_label.paper;
     label.tint = m_label.tint;
     load(label);
 }

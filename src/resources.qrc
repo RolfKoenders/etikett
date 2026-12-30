@@ -36,5 +36,6 @@
         <file alias="skill.md">skill.md</file>
         <file alias="i18n/en.json">i18n/en.json</file>
         <file alias="i18n/nl.json">i18n/nl.json</file>
+        <file alias="i18n/symbols/nl.json">i18n/symbols/nl.json</file>
     </qresource>
 </RCC>

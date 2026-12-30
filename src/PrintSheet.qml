@@ -41,7 +41,7 @@ Sheet {
     function look() { troubles = fromLibrary ? left.concat(rolls.length ? rolls[roll].problems : []) : whole && editor.records > 1 ? editor.batchProblems() : editor.problems }
     onWholeChanged: if (visible) look()
     onAboutToShow: { copies = 1; whole = true; look(); reach() }
-    readonly property bool possible: (fromLibrary ? rolls.length > 0 : !editor.blank) && printer.radio !== "missing"
+    readonly property bool possible: (fromLibrary ? rolls.length > 0 : !editor.blank && editor.paper !== 2) && printer.radio !== "missing"
     readonly property string radio: printer.radio
     onRadioChanged: if (visible) reach()
 
@@ -174,6 +174,7 @@ Sheet {
             wrapMode: Text.Wrap
             font.pixelSize: 12
             text: !sheet.fromLibrary && editor.blank ? qsTr("There is nothing on the label to print")
+                : !sheet.fromLibrary && editor.paper === 2 ? qsTr("Can't print on endless paper yet, it has no gap to stop at. Choose another paper")
                 : printer.problem ? printer.problem
                 : printer.radio === "missing" ? qsTr("This computer has no Bluetooth")
                 : printer.radio === "off" ? qsTr("Bluetooth is off")

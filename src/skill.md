@@ -22,7 +22,7 @@ etikett templates                                            # more than 100 des
 etikett sets                                                 # sets of labels others made; `templates` has theirs too
 etikett sets add spices.etikett                              # add a set to the library
 etikett sets make a.etikett b.etikett --name "Spices" -o spices.etikett   # many labels in one file, to share
-etikett symbols plug                                         # names of symbols
+etikett symbols plug                                         # names of symbols, in English or the desktop's language
 etikett status --json                                        # battery, and what keeps it from printing
 ```
 
@@ -55,7 +55,7 @@ JSON. Positions are in dots from the paper's top left corner: 240 by 112 for 30 
 - `symbol`: `symbol`, a Lucide icon name, see `etikett symbols`; `stroke` in tenths, 20 is normal.
 - `shape`: `form` (rounded, rectangle, ellipse, line), `thickness`, `filled`, `corner`.
 - `image`: `data`, a base64 PNG; `mode` (auto, drawing, photo, atkinson, pattern).
-- `paper`: 0 for labels with gaps, 1 for black marks, 2 for endless tape.
+- `paper`: 0 for labels with gaps, 1 for black marks, 2 for endless tape, which can't be printed yet.
 - In texts: `{date}`, `{date+7d:d MMM}`, `{time}`, `{n:000}` to count up, and `{Column}` from a table.
 
 A set to share is one file with whole labels in it, without an `id` and each with a `name`: `{"etikett": 1, "name": "Spices", "labels": [{…}, {…}]}`. `etikett check` takes a set too.
