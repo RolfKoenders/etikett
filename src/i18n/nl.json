@@ -8,6 +8,10 @@
     "one": "%Ln label",
     "other": "%Ln labels"
   },
+  "%Ln labels selected": {
+    "one": "%Ln label geselecteerd",
+    "other": "%Ln labels geselecteerd"
+  },
   "%Ln labels will print once the printer is connected": {
     "one": "%Ln label wordt geprint zodra de printer verbonden is",
     "other": "%Ln labels worden geprint zodra de printer verbonden is"
@@ -270,6 +274,7 @@
   "PNG pictures": "PNG-afbeeldingen",
   "Paid": "Betaald",
   "Paint": "Verf",
+  "Paper": "Papier",
   "Paper color": "Papierkleur",
   "Paper with a black mark on its back": "Papier met een zwart streepje op de achterkant",
   "Paprika": "Paprika",
@@ -303,10 +308,13 @@
     "one": "%Ln label printen",
     "other": "%Ln labels printen"
   },
+  "Print a whole set": "Een hele set printen",
   "Print many different labels in one go, from a list, a table or with a number that counts up.": "Print veel verschillende labels in één keer, uit een lijst, een tabel of met een nummer dat optelt.",
   "Print the other %1": "De andere %1 printen",
   "Print the test label": "Testlabel printen",
   "Print the test label. Its cross belongs in the middle of the paper, with a tick for every millimeter. Move the print until it is.": "Print het testlabel. Het kruis hoort midden op het papier, met een streepje per millimeter. Verschuif de print tot dat klopt.",
+  "Print the whole set": "De hele set printen",
+  "Print what is selected": "Printen wat geselecteerd is",
   "Printed": "Geprint",
   "Printer": "Printer",
   "Printing": "Printen…",
@@ -347,8 +355,10 @@
   "Search": "Zoeken",
   "Search 2,200 symbols: plug, cat, winter": "Zoek in 2.200 symbolen, ook in het Engels: stekker, kat, winter",
   "See the whole label": "Het hele label zien",
+  "Select": "Selecteren",
   "Select all": "Alles selecteren",
   "Select everything": "Alles selecteren",
+  "Select in the library": "Selecteren in de bibliotheek",
   "Select none": "Niets selecteren",
   "Select the next thing": "Volgende selecteren",
   "Separate labels with a gap between them": "Losse labels met ruimte ertussen",
@@ -425,6 +435,7 @@
   "There are no labels in this set": "Er zitten geen labels in deze set",
   "There is nothing on the label to print": "Er staat niets op het label om te printen",
   "There is nothing to paste that fits on a label": "Er is niets te plakken dat op een label past",
+  "These labels need different paper. Choose what is in the printer now. The others stay selected for the next roll.": "Deze labels hebben verschillend papier nodig. Kies wat er nu in de printer zit. De andere blijven geselecteerd voor de volgende rol.",
   "They go into one file. Whoever opens it with Etikett gets them as a group in the library.": "Ze gaan in één bestand. Wie het met Etikett opent, krijgt ze als groep in de bibliotheek.",
   "Thickness": "Dikte",
   "This\nside up": "Deze kant\nboven",

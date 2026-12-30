@@ -73,7 +73,7 @@ public:
     QRect safe() const { return m_reach.safe; }
     int elementCount() const { return int(m_label.elements.size()); }
     // Nothing that would show on paper, also when an empty text was left behind.
-    bool blank() const;
+    bool blank() const { return m_label.blank(); }
     bool canUndo() const { return !m_undo.isEmpty(); }
     bool canRedo() const { return !m_redo.isEmpty(); }
     QVariantMap current() const;
@@ -93,6 +93,7 @@ public:
     int record() const { return m_record; }
     void setRecord(int record);
 
+    QPoint nudge() const { return m_nudge; }
     void setNudge(const QPoint &nudge);
 
     void load(const Label &label);

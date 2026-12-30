@@ -1581,6 +1581,54 @@ private slots:
         QVERIFY(library.deleted().isEmpty() && !library.canRestore());
     }
 
+    void theLibrarySortsPrintsByPaper() {
+        QTemporaryDir dir;
+        Editor editor;
+        Library library(&editor, dir.path());
+        const auto keep = [&](const QString &name, int length, int paper, int count, const QString &text = "Tea") {
+            Label label = labelWith({{{"type", "text"}, {"text", text}, {"x", 20}, {"y", 20}, {"w", 160}, {"h", 60}}});
+            label.id = label.name = name;
+            label.named = true;
+            label.length = length;
+            label.paper = paper;
+            label.count = count;
+            return label.saveTo(library.pathOf(name));
+        };
+        QVERIFY(keep("one", 30, Label::Gap, 1) && keep("long", 50, Label::Gap, 1) && keep("batch", 50, Label::Gap, 4, "Tea {n}")
+                && keep("marked", 30, Label::BlackMark, 1) && keep("endless", 30, Label::Continuous, 1) && keep("blank", 30, Label::Gap, 1, " "));
+        library.refresh();
+        QCOMPARE(library.labels().size(), 6);
+        const QVariantMap sorted = library.byPaper(library.labels());
+        const QVariantList rolls = sorted["rolls"].toList();
+        QCOMPARE(rolls.size(), 3);
+        // Most labels first, and a batch counts as all of them.
+        const QVariantMap first = rolls[0].toMap();
+        QCOMPARE(first["length"].toInt(), 50);
+        QCOMPARE(first["count"].toInt(), 5);
+        QCOMPARE(first["cards"].toList().size(), 2);
+        QCOMPARE(library.pages(first["cards"].toList()).size(), 5);
+        const QStringList left = sorted["left"].toStringList();
+        QCOMPARE(left.size(), 2);
+        QVERIFY(left.filter("endless: ").value(0).contains("endless paper") && left.filter("blank: ").size() == 1);
+        // The same dots as from the window.
+        QVERIFY(library.open("one"));
+        editor.setNudge({3, -2});
+        QCOMPARE(library.pages({QVariantMap{{"id", "one"}}}), editor.pages(true));
+        // What was changed a moment ago is printed too.
+        editor.select(editor.label().elements.first()["id"].toInt());
+        editor.set("text", "Coffee");
+        library.byPaper({QVariantMap{{"id", "one"}}});
+        QCOMPARE(library.pages({QVariantMap{{"id", "one"}}}), editor.pages(true));
+        // A template, and one that is gone.
+        QCOMPARE(library.pages({QVariantMap{{"index", 0}}}).size(), 1);
+        QVERIFY(library.byPaper({QVariantMap{{"id", "gone"}}})["rolls"].toList().isEmpty());
+        // Trouble comes with the name of its label.
+        QVERIFY(keep("small", 30, Label::Gap, 2, QString(300, 'x')));
+        const QStringList problems = library.byPaper({QVariantMap{{"id", "small"}, {"name", "small"}}})["rolls"].toList().first().toMap()["problems"].toStringList();
+        QCOMPARE(problems.size(), 1);
+        QVERIFY(problems.first().startsWith("small: "));
+    }
+
     void openingAFileTwiceMakesOneCopy() {
         QTemporaryDir dir, elsewhere;
         Editor editor;
@@ -2138,6 +2186,160 @@ private slots:
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }
 
+    void theLibraryPrintsWithoutOpening() {
+        Window w;
+        QVERIFY(w.window);
+        for (const char *text : {"Salt", "Sugar", "Rice"}) {
+            w.app.editor.newLabel();
+            w.app.editor.setLength(QString(text) == "Rice" ? 50 : 30);
+            w.app.editor.add("text", {{"text", text}});
+            w.app.library.save();
+            QTest::qWait(15);
+        }
+        const QString open = w.app.editor.labelId();
+        const auto pagesOf = [&](const char *name) { return w.app.library.pages({QVariantMap{{"id", w.app.library.find(name)}}}).first().toByteArray(); };
+        auto &prints = w.link.printer.prints;
+        auto *root = w.window->contentItem();
+        QQuickItem *page = item(root, "libraryPage");
+        QObject *sheet = w.sheet("printSheet");
+        auto *content = sheet->property("contentItem").value<QQuickItem *>();
+        const auto middle = [](QQuickItem *i) { return i->mapToScene({i->width() / 2, i->height() / 2}).toPoint(); };
+        const auto click = [&](QQuickItem *i, Qt::KeyboardModifiers with = {}) { QTest::mouseClick(w.window, Qt::LeftButton, with, middle(i)); };
+        const auto picks = [&] { return page->property("picks").toList().size(); };
+        const auto opened = [&] { return sheet->property("opened").toBool(); };
+        const auto gone = [&] { return !sheet->property("visible").toBool() && w.app.printer.state() == "ready"; };
+        w.press(Qt::Key_O);
+        QTRY_VERIFY(page->isVisible());
+        QTest::qWait(300);
+
+        // The button on a card: the newest, Rice, on longer paper.
+        QQuickItem *button = item(page, "printCard");
+        QVERIFY(button);
+        QTest::mouseMove(w.window, middle(button) + QPoint(-60, 40));
+        QTRY_VERIFY(button->isVisible());
+        QTest::qWait(200);
+        w.shot("print-card");
+        click(button);
+        QTRY_VERIFY(opened());
+        QCOMPARE(item(content, "printSubject")->property("text").toString(), QString("Rice"));
+        QCOMPARE(item(content, "printPaper")->property("text").toString(), QString("50 × 14 mm"));
+        w.shot("print-one");
+        w.press(Qt::Key_Return);
+        QTRY_COMPARE(prints.size(), 1);
+        QCOMPARE(prints[0].lines, pagesOf("Rice"));
+        QTRY_VERIFY(gone());
+        QVERIFY(page->isVisible());
+        QTRY_VERIFY(item(root, "removedNote")->isVisible());
+        QTest::qWait(200);
+        w.shot("print-done");
+
+        // All three from the keyboard, two copies. One needs another roll.
+        prints.clear();
+        for (int i = 0; i < 3; ++i) {
+            w.press(Qt::Key_Space, Qt::ControlModifier);
+            w.press(Qt::Key_Right);
+        }
+        QCOMPARE(picks(), 3);
+        QVERIFY(item(page, "selectionBar")->isVisible());
+        QTest::qWait(300);
+        w.shot("print-selected");
+        w.press(Qt::Key_P, Qt::ControlModifier);
+        QTRY_VERIFY(opened());
+        QVERIFY(item(content, "paperWarning")->isVisible());
+        QCOMPARE(sheet->property("labels").toInt(), 2);
+        w.press(Qt::Key_Right);
+        QCOMPARE(sheet->property("labels").toInt(), 1);
+        w.press(Qt::Key_Left);
+        w.press(Qt::Key_Up);
+        QCOMPARE(sheet->property("labels").toInt(), 4);
+        w.shot("print-papers");
+        w.press(Qt::Key_Return);
+        QTRY_COMPARE(prints.size(), 4);
+        QCOMPARE(prints[0].lines, pagesOf("Sugar"));
+        QCOMPARE(prints[1].lines, pagesOf("Salt"));
+        QCOMPARE(prints[2].lines, prints[0].lines);
+        QTRY_VERIFY(gone());
+        // The other one waits for its roll.
+        QCOMPARE(picks(), 1);
+        w.press(Qt::Key_P, Qt::ControlModifier);
+        QTRY_VERIFY(opened());
+        QVERIFY(!item(content, "paperWarning")->isVisible());
+        w.press(Qt::Key_Return);
+        QTRY_COMPARE(prints.size(), 5);
+        QCOMPARE(prints[4].lines, pagesOf("Rice"));
+        QTRY_VERIFY(gone());
+        QCOMPARE(picks(), 0);
+        QCOMPARE(w.app.editor.labelId(), open);
+
+        // With the mouse: Ctrl and a click, after which any click selects.
+        page->setProperty("filter", "*");
+        QTest::qWait(100);
+        QQuickItem *card = item(page, "selectCard")->parentItem();
+        QTest::mouseClick(w.window, Qt::LeftButton, Qt::ControlModifier, middle(card));
+        QCOMPARE(picks(), 1);
+        QTest::qWait(600); // not a double click
+        QTest::mouseClick(w.window, Qt::LeftButton, {}, middle(card));
+        QCOMPARE(picks(), 0);
+        QVERIFY(page->isVisible());
+        // Escape lets go of the selection first, then of the page.
+        w.press(Qt::Key_Insert);
+        QCOMPARE(picks(), 1);
+        w.press(Qt::Key_Escape);
+        QVERIFY(picks() == 0 && page->isVisible());
+        w.press(Qt::Key_Escape);
+        QVERIFY(!page->isVisible());
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
+    void aWholeSetPrintsFromTheLibrary() {
+        Window w;
+        QVERIFY(w.window);
+        LabelSet set{"Jars", {}};
+        for (const char *name : {"Salt", "Sugar", "Rice"}) {
+            Label label = labelWith({{{"type", "text"}, {"text", name}, {"x", 20}, {"y", 20}, {"w", 160}, {"h", 60}}});
+            label.name = name;
+            set.labels << label;
+        }
+        w.app.library.addSet(set);
+        w.press(Qt::Key_O);
+        auto *root = w.window->contentItem();
+        QQuickItem *page = item(root, "libraryPage");
+        QObject *sheet = w.sheet("printSheet");
+        QTRY_VERIFY(page->isVisible());
+        // Also with only one of them in view.
+        w.type("sugar");
+        QCOMPARE(page->property("count").toInt(), 1);
+        QTest::qWait(300);
+        w.shot("print-set");
+        w.press(Qt::Key_P, Qt::ControlModifier | Qt::ShiftModifier);
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        QCOMPARE(sheet->property("subject").toString(), QString("Jars"));
+        QCOMPARE(sheet->property("labels").toInt(), 3);
+        // Trouble is told and solved on this page too.
+        w.link.printer.stock = 1;
+        w.press(Qt::Key_Return);
+        QQuickItem *bar = item(page, "problemBar");
+        QTRY_VERIFY(bar->isVisible());
+        QTest::qWait(300);
+        w.shot("print-set-problem");
+        w.link.printer.stock = 9;
+        w.link.printer.status = 0;
+        QQuickItem *resume = item(bar, "resume");
+        QTest::mouseClick(w.window, Qt::LeftButton, {}, resume->mapToScene({resume->width() / 2, resume->height() / 2}).toPoint());
+        QTRY_COMPARE(w.link.printer.prints.size(), 3);
+        QTRY_COMPARE(w.app.printer.state(), QString("ready"));
+        // And the button beside its name.
+        QQuickItem *button = item(page, "printSet");
+        QTest::mouseClick(w.window, Qt::LeftButton, {}, button->mapToScene({button->width() / 2, button->height() / 2}).toPoint());
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        QCOMPARE(sheet->property("labels").toInt(), 3);
+        w.press(Qt::Key_Escape);
+        QTRY_VERIFY(!sheet->property("visible").toBool());
+        // Escape went to the window over the page. A new print starts clean.
+        QVERIFY(page->isVisible() && !sheet->property("fromLibrary").toBool());
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
     void everySheetOpens() {
         Window w;
         QVERIFY(w.window);
@@ -2230,9 +2432,39 @@ private slots:
             QMetaObject::invokeMethod(sheet, "close");
             QTRY_VERIFY(!sheet->property("visible").toBool());
         }
+        // Labels for more kinds of paper than are shown at once, each with trouble.
+        for (int i = 0; i < 5; ++i) {
+            Label label = labelWith({{{"type", "text"}, {"text", QString(300, 'x')}, {"x", 20}, {"y", 20}, {"w", 160}, {"h", 60}}});
+            label.id = QString("long%1").arg(i);
+            label.name = QString("Een lange naam voor een label %1").arg(i);
+            label.length = 30 + 10 * (i % 4);
+            label.elements << label.elements.first();
+            QVERIFY(label.saveTo(w.app.library.pathOf(label.id)));
+            label.id += "-blank";
+            label.elements.clear();
+            label.named = true;
+            QVERIFY(label.saveTo(w.app.library.pathOf(label.id)));
+        }
         w.press(Qt::Key_O);
+        QQuickItem *page = item(w.window->contentItem(), "libraryPage");
+        QTRY_VERIFY(page->isVisible());
         QTest::qWait(400);
         w.shot("small-library");
+        for (int i = 0; i < 10; ++i) {
+            w.press(Qt::Key_Space, Qt::ControlModifier);
+            w.press(Qt::Key_Right);
+        }
+        QVERIFY(item(page, "selectionBar")->isVisible() && inside("printSelected"));
+        w.press(Qt::Key_P, Qt::ControlModifier);
+        QObject *sheet = w.sheet("printSheet");
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        QTest::qWait(100);
+        w.shot("small-library-print");
+        QVERIFY(sheet->property("choosing").toBool() && sheet->property("troubles").toList().size() > 2);
+        QVERIFY2(sheet->property("implicitHeight").toDouble() <= w.window->height() - 32, qPrintable(sheet->property("implicitHeight").toString()));
+        w.press(Qt::Key_Escape);
+        QTest::qWait(300);
+        w.shot("small-library-selected");
         QLocale::setDefault(QLocale(QLocale::English, QLocale::Netherlands));
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }

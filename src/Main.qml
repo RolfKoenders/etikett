@@ -53,6 +53,8 @@ ApplicationWindow {
         libraryPage.filter = library.arrived
         library.shown()
     }
+    // To what lies under a sheet.
+    function goBack() { libraryPage.visible ? libraryPage.takeFocus() : bench.forceActiveFocus() }
     function openLibrary() { libraryPage.visible = true; libraryPage.show() }
     function toggleHelp() { helpSheet.opened ? helpSheet.close() : helpSheet.open() }
 
@@ -296,49 +298,7 @@ ApplicationWindow {
                     Layout.minimumWidth: 0
                     spacing: 0
 
-                    // Labels that wait for the printer to be found.
-                    Rectangle {
-                        objectName: "waitingBar"
-                        Layout.fillWidth: true
-                        visible: printer.waiting
-                        implicitHeight: 48
-                        color: Ui.soft
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 16
-                            anchors.rightMargin: 8
-                            spacing: 12
-                            Glyph { name: "bluetooth-searching"; color: Ui.accent }
-                            Txt { Layout.fillWidth: true; text: qsTr("%Ln labels will print once the printer is connected", "", printer.total); elide: Text.ElideRight }
-                            Btn { visible: printer.nearby.length > 1; text: qsTr("Which one is yours?"); onClicked: printerSheet.open() }
-                            Btn { text: qsTr("Cancel"); onClicked: printer.cancel() }
-                        }
-                    }
-
-                    // What stands in the way of a print, with what to do about it.
-                    Rectangle {
-                        objectName: "problemBar"
-                        Layout.fillWidth: true
-                        visible: printer.problem !== "" && !printerSheet.visible
-                        implicitHeight: 48
-                        color: Ui.mix(Ui.bg, Ui.bad, 0.18)
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 16
-                            anchors.rightMargin: 8
-                            spacing: 12
-                            Glyph { name: "triangle-exclamation-point"; color: Ui.bad }
-                            Txt { objectName: "problemText"; Layout.fillWidth: true; text: printer.problem; elide: Text.ElideRight }
-                            Btn { visible: printer.radio === "off"; text: qsTr("Turn Bluetooth on"); onClicked: printer.turnRadioOn() }
-                            Btn {
-                                objectName: "resume"
-                                visible: printer.remaining > 0 && printer.radio === "on"
-                                text: printer.done > 0 ? qsTr("Print the other %1").arg(printer.remaining) : qsTr("Try again")
-                                onClicked: printer.resume()
-                            }
-                            Btn { quiet: true; glyph: "x"; hint: qsTr("Dismiss"); onClicked: printer.dismissProblem() }
-                        }
-                    }
+                    PrintBars { Layout.fillWidth: true; hushed: printerSheet.visible; onPickPrinter: printerSheet.open() }
 
                     Bench {
                         id: bench
@@ -436,6 +396,9 @@ ApplicationWindow {
             visible: false
             onClosed: { visible = false; bench.forceActiveFocus() }
             onShare: shareSheet.open()
+            onToPrint: (cards, subject) => printSheet.show(cards, subject)
+            onPickPrinter: printerSheet.open()
+            hushed: printerSheet.visible
         }
     }
 
@@ -447,9 +410,15 @@ ApplicationWindow {
     }
     FontSheet { id: fontSheet; objectName: "fontSheet"; x: 24; onClosed: bench.forceActiveFocus() }
     TableSheet { id: tableSheet; objectName: "tableSheet"; onClosed: bench.forceActiveFocus() }
-    ShareSheet { id: shareSheet; objectName: "shareSheet"; labels: libraryPage.labels; onClosed: libraryPage.takeFocus() }
+    ShareSheet { id: shareSheet; objectName: "shareSheet"; labels: libraryPage.labels; onClosed: win.goBack() }
     WifiSheet { id: wifiSheet; objectName: "wifiSheet"; onClosed: bench.forceActiveFocus() }
-    PrinterSheet { id: printerSheet; objectName: "printerSheet"; onClosed: bench.forceActiveFocus() }
-    PrintSheet { id: printSheet; objectName: "printSheet"; onPrinting: whole => { bench.only = whole ? -1 : editor.record; editor.clearSelection() } onClosed: bench.forceActiveFocus() }
+    PrinterSheet { id: printerSheet; objectName: "printerSheet"; onClosed: win.goBack() }
+    PrintSheet {
+        id: printSheet
+        objectName: "printSheet"
+        onPrinting: whole => { bench.elsewhere = false; bench.only = whole ? -1 : editor.record; editor.clearSelection() }
+        onPrintingCards: (cards, later) => { bench.elsewhere = true; libraryPage.printed(cards, later) }
+        onClosed: win.goBack()
+    }
     HelpSheet { id: helpSheet; objectName: "helpSheet"; onClosed: bench.forceActiveFocus() }
 }

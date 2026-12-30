@@ -16,6 +16,8 @@ Item {
     signal refused(url file)
     // Which labels of a batch are being printed: all of them, or this one.
     property int only: -1
+    // What prints comes from the library, so nothing moves here.
+    property bool elsewhere: false
     // Where the menu was opened, for what is pasted from it.
     property point menuAt: Qt.point(-1, -1)
     LayoutMirroring.enabled: false
@@ -73,6 +75,8 @@ Item {
     Connections {
         target: printer
         function onLabelStarted(index, milliseconds) {
+            if (bench.elsewhere)
+                return
             if (editor.records > 1 && bench.only < 0)
                 editor.record = index % editor.records
             burnRun.duration = milliseconds
@@ -81,8 +85,10 @@ Item {
         function onLabelPrinted(index) {
             burnRun.stop()
             bench.burn = -1
-            feed.restart()
+            if (!bench.elsewhere)
+                feed.restart()
         }
+        function onFinished() { bench.elsewhere = false }
         function onFailed() {
             burnRun.stop()
             bench.burn = -1

@@ -1,6 +1,7 @@
 #include "library.h"
 
 #include "editor.h"
+#include "render.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -364,6 +365,82 @@ void Library::duplicate(const QString &id) {
     }
     setError(error);
     refresh();
+}
+
+QVector<Label> Library::labelsOf(const QVariantList &cards) const {
+    const auto templates = starters();
+    QVector<Label> labels;
+    for (const QVariant &item : cards) {
+        const QVariantMap card = item.toMap();
+        const int index = card["index"].toInt();
+        if (card.contains("id")) {
+            labels << Label::fromFile(pathOf(card["id"].toString()));
+        } else if (card.contains("set")) {
+            const auto kept = std::find_if(m_sets.cbegin(), m_sets.cend(), [&](const Kept &one) { return one.id == card["set"].toString(); });
+            labels << (kept == m_sets.cend() ? Label() : kept->set.labels.value(index));
+        } else {
+            labels << templates.value(index).label;
+        }
+    }
+    return labels;
+}
+
+QVariantMap Library::byPaper(const QVariantList &cards) {
+    // What was changed a moment ago counts too.
+    save();
+    struct Roll {
+        int length, width, paper;
+        QVariantList cards;
+        int count = 0;
+        QStringList problems;
+    };
+    QVector<Roll> rolls;
+    QStringList left;
+    const QVector<Label> labels = labelsOf(cards);
+    for (int i = 0; i < labels.size(); ++i) {
+        const Label &label = labels[i];
+        const QString name = cards[i].toMap()["name"].toString();
+        const auto about = [&](const QString &problem) { return (name.isEmpty() ? tr("Untitled") : name) + ": " + problem; };
+        if (label.blank()) {
+            left << about(tr("There is nothing on the label to print"));
+            continue;
+        }
+        // The search for the next gap would feed some 30 cm of it.
+        if (label.paper == Label::Continuous) {
+            left << about(tr("Can't print on endless paper yet, it has no gap to stop at. Choose another paper"));
+            continue;
+        }
+        auto roll = std::find_if(rolls.begin(), rolls.end(), [&](const Roll &one) {
+            return one.length == label.length && one.width == label.width && one.paper == label.paper;
+        });
+        if (roll == rolls.end())
+            roll = rolls.insert(rolls.end(), Roll{label.length, label.width, label.paper, {}, 0, {}});
+        roll->cards << cards[i];
+        roll->count += label.records();
+        const Reach reach = Reach::of(label, m_editor->nudge());
+        for (int record = 0; record < label.records(); ++record) {
+            const Render::Drawing drawing = Render::draw(label, record, &reach);
+            for (const QString &problem : drawing.problems.values() + Render::scan(label, record, drawing.dots).values())
+                roll->problems << about(problem);
+        }
+        roll->problems.removeDuplicates();
+    }
+    std::stable_sort(rolls.begin(), rolls.end(), [](const Roll &a, const Roll &b) { return a.count > b.count; });
+    QVariantList list;
+    for (const Roll &roll : std::as_const(rolls))
+        list << QVariantMap{{"length", roll.length}, {"width", roll.width}, {"paper", roll.paper},
+                            {"cards", roll.cards}, {"count", roll.count}, {"problems", roll.problems}};
+    return {{"rolls", list}, {"left", left}};
+}
+
+QVariantList Library::pages(const QVariantList &cards) {
+    QVariantList pages;
+    for (const Label &label : labelsOf(cards)) {
+        const Reach reach = Reach::of(label, m_editor->nudge());
+        for (int record = 0; record < label.records(); ++record)
+            pages << Render::lines(Render::draw(label, record, &reach).dots, label, m_editor->nudge());
+    }
+    return pages;
 }
 
 void Library::setError(const QString &error) {

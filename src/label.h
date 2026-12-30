@@ -56,6 +56,8 @@ public:
     int dotsY() const { return width * kDotsPerMm; }
     int records() const { return rows.isEmpty() ? count : int(rows.size()); }
     bool uses(const QString &variable) const;
+    // Nothing on it that would show on paper.
+    bool blank() const;
     // A code on it gives away the password of a Wi-Fi network.
     bool hasPassword() const;
     QString suggestedName() const;

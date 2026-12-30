@@ -334,13 +334,6 @@ void Editor::refreshTime() {
         refresh();
 }
 
-bool Editor::blank() const {
-    return std::all_of(m_label.elements.begin(), m_label.elements.end(), [](const ElementMap &e) {
-        const QString type = e["type"].toString();
-        return (type == "text" || type == "code") && e["text"].toString().trimmed().isEmpty();
-    });
-}
-
 int Editor::codeCount() const {
     int count = 0;
     for (const ElementMap &e : m_label.elements)

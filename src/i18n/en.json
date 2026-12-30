@@ -8,6 +8,10 @@
     "one": "%Ln label",
     "other": "%Ln labels"
   },
+  "%Ln labels selected": {
+    "one": "%Ln label selected",
+    "other": "%Ln labels selected"
+  },
   "%Ln labels will print once the printer is connected": {
     "one": "%Ln label will print once the printer is connected",
     "other": "%Ln labels will print once the printer is connected"
@@ -270,6 +274,7 @@
   "PNG pictures": "PNG pictures",
   "Paid": "Paid",
   "Paint": "Paint",
+  "Paper": "Paper",
   "Paper color": "Paper color",
   "Paper with a black mark on its back": "Paper with a black mark on its back",
   "Paprika": "Paprika",
@@ -303,10 +308,13 @@
     "one": "Print %Ln label",
     "other": "Print %Ln labels"
   },
+  "Print a whole set": "Print a whole set",
   "Print many different labels in one go, from a list, a table or with a number that counts up.": "Print many different labels in one go, from a list, a table or with a number that counts up.",
   "Print the other %1": "Print the other %1",
   "Print the test label": "Print the test label",
   "Print the test label. Its cross belongs in the middle of the paper, with a tick for every millimeter. Move the print until it is.": "Print the test label. Its cross belongs in the middle of the paper, with a tick for every millimeter. Move the print until it is.",
+  "Print the whole set": "Print the whole set",
+  "Print what is selected": "Print what is selected",
   "Printed": "Printed",
   "Printer": "Printer",
   "Printing": "Printing",
@@ -347,8 +355,10 @@
   "Search": "Search",
   "Search 2,200 symbols: plug, cat, winter": "Search 2,200 symbols: plug, cat, winter",
   "See the whole label": "See the whole label",
+  "Select": "Select",
   "Select all": "Select all",
   "Select everything": "Select everything",
+  "Select in the library": "Select in the library",
   "Select none": "Select none",
   "Select the next thing": "Select the next thing",
   "Separate labels with a gap between them": "Separate labels with a gap between them",
@@ -425,6 +435,7 @@
   "There are no labels in this set": "There are no labels in this set",
   "There is nothing on the label to print": "There is nothing on the label to print",
   "There is nothing to paste that fits on a label": "There is nothing to paste that fits on a label",
+  "These labels need different paper. Choose what is in the printer now. The others stay selected for the next roll.": "These labels need different paper. Choose what is in the printer now. The others stay selected for the next roll.",
   "They go into one file. Whoever opens it with Etikett gets them as a group in the library.": "They go into one file. Whoever opens it with Etikett gets them as a group in the library.",
   "Thickness": "Thickness",
   "This\nside up": "This\nside up",
