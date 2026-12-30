@@ -64,6 +64,7 @@
   "Camera battery": "Camera battery",
   "Can't find the printer. Is it on and close by?": "Can't find the printer. Is it on and close by?",
   "Can't move it to the trash": "Can't move it to the trash",
+  "Can't print on endless paper yet, it has no gap to stop at. Choose another paper": "Can't print on endless paper yet, it has no gap to stop at. Choose another paper",
   "Can't read %1: %2": "Can't read %1: %2",
   "Can't save %1: %2": "Can't save %1: %2",
   "Can't take it back out of the trash": "Can't take it back out of the trash",
@@ -126,7 +127,6 @@
   "Email": "Email",
   "Empty code": "Empty code",
   "Empty text": "Empty text",
-  "Endless": "Endless",
   "Espresso": "Espresso",
   "Ethernet cable": "Ethernet cable",
   "Etikett can't use %1": "Etikett can't use %1",
@@ -247,7 +247,6 @@
     "one": "One label for %Ln row, with {%1} filled in.",
     "other": "One label for each of %Ln rows, with {%1} filled in."
   },
-  "One long tape": "One long tape",
   "Only this one": "Only this one",
   "Open": "Open",
   "Open a CSV file": "Open a CSV file",
