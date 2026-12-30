@@ -116,11 +116,22 @@ Sheet {
                 onMoved: value => printer.nudgeY = value
             }
         }
+        // Said here and not as the printer's problem, so it's gone with the paper.
+        Txt {
+            objectName: "testLabelStatus"
+            Layout.fillWidth: true
+            visible: editor.paper === 2
+            wrapMode: Text.Wrap
+            font.pixelSize: 12
+            color: Ui.warn
+            text: qsTr("Can't print on endless paper yet, it has no gap to stop at. Choose another paper")
+        }
         Btn {
+            objectName: "printTestLabel"
             Layout.fillWidth: true
             glyph: "crosshair"
             text: qsTr("Print the test label")
-            enabled: printer.state === "ready" || printer.state === "off"
+            enabled: editor.paper !== 2 && (printer.state === "ready" || printer.state === "off")
             onClicked: { printer.print(editor.alignmentPage(), 1, editor.paper); sheet.close() }
         }
     }

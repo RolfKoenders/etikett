@@ -758,6 +758,49 @@ private slots:
         }
     }
 
+    void symbolsAreFoundInDutchToo() {
+        for (const auto &[word, symbol] : {std::pair{"koffie", "coffee"}, {"kabel", "cable"}, {"kerstmis", "tree-pine"}, {"Kat", "cat"}, {"ei", "egg"}})
+            QVERIFY2(Symbols::search(word, "nl").mid(0, 5).contains(symbol), word);
+        QCOMPARE(Symbols::search("stekker", "nl").first(), QString("plug"));
+        QCOMPARE(Symbols::search("harde schijf", "nl").first(), QString("hard-drive"));
+        QVERIFY(Symbols::search("koffie").isEmpty());
+        QVERIFY(Symbols::search("koffie", "de").isEmpty());
+        // A region takes the words of its language.
+        QCOMPARE(Symbols::search("koffie", "nl-BE"), Symbols::search("koffie", "nl"));
+        // English finds what it did, and an exact name stays on top.
+        for (const char *word : {"plug", "cat", "winter", "christmas", "map", "coffee cup"}) {
+            const QStringList english = Symbols::search(word), dutch = Symbols::search(word, "nl");
+            QVERIFY(!english.isEmpty());
+            if (Symbols::has(word))
+                QCOMPARE(dutch.first(), QString(word));
+            for (const QString &name : english)
+                QVERIFY2(dutch.contains(name), qPrintable(word + (": " + name)));
+        }
+    }
+
+    void everyLanguageNamesTheSuggestedSymbols() {
+        QSet<QString> suggested;
+        for (const auto &[name, symbols] : Symbols::groups())
+            suggested += QSet<QString>(symbols.begin(), symbols.end());
+        const QDir folder(QFileInfo(QFINDTESTDATA("../src/i18n/symbols/nl.json")).absolutePath());
+        QStringList problems;
+        for (const QFileInfo &file : folder.entryInfoList({"*.json"}, QDir::Files)) {
+            const QString code = file.completeBaseName();
+            const QJsonObject words = readCatalog(file.filePath());
+            for (const QString &symbol : suggested)
+                if (words.value(symbol).toString().isEmpty())
+                    problems << code + ": no words for " + symbol;
+            for (auto it = words.begin(); it != words.end(); ++it) {
+                if (!Symbols::has(it.key()))
+                    problems << code + ": there is no symbol " + it.key();
+                for (const QString &word : it.value().toString().split(' '))
+                    if (word != word.toLower() || !Symbols::search(word, code).contains(it.key()))
+                        problems << code + ": " + word + " does not find " + it.key();
+            }
+        }
+        QVERIFY2(problems.isEmpty(), qPrintable(problems.join('\n')));
+    }
+
     void everyTemplatePrintsWell() {
         int number = 0;
         QSet<QString> names;
@@ -894,6 +937,23 @@ private slots:
         printer.print(onePage(), 1, 0);
         QVERIFY(finished.wait());
         QCOMPARE(link.opens, 1);
+    }
+
+    void endlessPaperIsRefused() {
+        SimulatedLink link(0);
+        Printer printer(&link, nullptr, 0);
+        QSignalSpy failed(&printer, &Printer::failed), finished(&printer, &Printer::finished);
+        printer.print(onePage(), 1, Label::Continuous);
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(printer.problemName(), QByteArray("endless"));
+        QVERIFY(printer.problem().contains("endless paper"));
+        QCOMPARE(printer.remaining(), 0);
+        QCOMPARE(link.opens, 0);
+        // On other paper it goes on as always.
+        printer.print(onePage(), 1, Label::Gap);
+        QVERIFY(finished.wait());
+        QCOMPARE(link.printer.prints.size(), 1);
+        QVERIFY(printer.problem().isEmpty());
     }
 
     void aNewRollGoesOnWithTheLabelThatFailed() {
@@ -2295,6 +2355,61 @@ private slots:
         QCOMPARE(w.warnings, QStringList());
     }
 
+    void anEndlessLabelOpensAndSaysWhyItWontPrint() {
+        Window w;
+        QVERIFY(w.window);
+        auto *root = w.window->contentItem();
+        Label label = labelWith({{{"type", "text"}, {"text", "Tea"}, {"x", 20}, {"y", 20}, {"w", 180}, {"h", 70}}});
+        w.app.editor.load(label);
+        QQuickItem *note = item(root, "endlessPaper");
+        QVERIFY(note && !note->isVisible());
+        w.shot("paper");
+        label.paper = Label::Continuous;
+        w.app.editor.load(label);
+        QCOMPARE(w.app.editor.paper(), int(Label::Continuous));
+        QTRY_VERIFY(note->isVisible());
+        w.shot("endless");
+        w.press(Qt::Key_Space);
+        QObject *sheet = w.sheet("printSheet");
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        QVERIFY(!sheet->property("possible").toBool());
+        const auto *status = item(sheet->property("contentItem").value<QQuickItem *>(), "printStatus");
+        QVERIFY(status->property("text").toString().contains("endless paper"));
+        w.shot("print-endless");
+        w.press(Qt::Key_Return);
+        QVERIFY(sheet->property("opened").toBool());
+        // Other paper is all it takes.
+        w.app.editor.setPaper(Label::Gap);
+        QVERIFY(!note->isVisible());
+        w.press(Qt::Key_Return);
+        QTRY_COMPARE(w.link.printer.prints.size(), 1);
+        // Nor does the test label print on it, and nothing of that stays behind.
+        QTRY_COMPARE(w.app.printer.state(), QString("ready"));
+        w.app.editor.setPaper(Label::Continuous);
+        w.press(Qt::Key_P);
+        QObject *printerSheet = w.sheet("printerSheet");
+        QTRY_VERIFY(printerSheet->property("opened").toBool());
+        auto *content = printerSheet->property("contentItem").value<QQuickItem *>();
+        const QQuickItem *test = item(content, "printTestLabel"), *why = item(content, "testLabelStatus");
+        QVERIFY(test && why);
+        QVERIFY(!test->isEnabled() && why->isVisible());
+        QTest::qWait(300);
+        w.shot("test-label-endless");
+        w.app.editor.setPaper(Label::Gap);
+        QVERIFY(test->isEnabled() && !why->isVisible());
+        QVERIFY(w.app.printer.problem().isEmpty());
+        w.press(Qt::Key_Escape);
+        QTRY_VERIFY(!printerSheet->property("visible").toBool());
+        // A new label is on the paper of the last one, but not on endless.
+        w.app.editor.setPaper(Label::Continuous);
+        w.app.editor.newLabel();
+        QCOMPARE(w.app.editor.paper(), int(Label::Gap));
+        w.app.editor.setPaper(Label::BlackMark);
+        w.app.editor.newLabel();
+        QCOMPARE(w.app.editor.paper(), int(Label::BlackMark));
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
     void oneLabelOfABatchPrintsInPlace() {
         Window w;
         QVERIFY(w.window);
@@ -2356,6 +2471,21 @@ private slots:
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }
 
+    void theSymbolSheetSearchesInDutch() {
+        Window w("qrc:/Main.qml", {}, "nl");
+        QVERIFY(w.window);
+        QObject *sheet = w.sheet("symbolSheet");
+        QMetaObject::invokeMethod(sheet, "open");
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        w.shot("symbols-nl");
+        w.type("kerstmis");
+        QTest::qWait(200);
+        w.shot("symbols-nl-kerstmis");
+        QVERIFY(w.window->findChild<QObject *>("symbolGrid")->property("model").toStringList().contains("tree-pine"));
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+        QLocale::setDefault(QLocale(QLocale::English, QLocale::Netherlands));
+    }
+
     void itReadsInDutchAndRightToLeft() {
         for (const char *language : {"nl", "ar"}) {
             Window w("qrc:/Main.qml", {}, language);
@@ -2382,6 +2512,7 @@ private slots:
             QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
             environment.insert("XDG_DATA_HOME", dir.filePath("data"));
             environment.insert("XDG_CONFIG_HOME", dir.filePath("config"));
+            environment.insert("HOME", dir.path());
             environment.remove("QT_QPA_PLATFORM");
             environment.remove("WAYLAND_DISPLAY");
             environment.remove("DISPLAY");
@@ -2424,6 +2555,14 @@ private slots:
         QCOMPARE(run({"status", "--simulate", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["battery"].toInt(), 86);
         QCOMPARE(run({"list"}, &out), 0);
+        Label endless = labelWith({{{"type", "text"}, {"text", "Tea"}}});
+        QVERIFY(endless.saveTo(dir.filePath("gap.etikett")));
+        QCOMPARE(run({"check", dir.filePath("gap.etikett")}), 0);
+        endless.paper = Label::Continuous;
+        QVERIFY(endless.saveTo(dir.filePath("endless.etikett")));
+        QCOMPARE(run({"check", dir.filePath("endless.etikett")}, &out), 1);
+        QVERIFY(out.contains("endless paper"));
+        QCOMPARE(run({"print", dir.filePath("endless.etikett"), "--simulate", "--force"}), 1);
         // From a template to a print without a file.
         QCOMPARE(run({"templates", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["templates"].toArray().size(), Library::starters().size());
@@ -2453,6 +2592,14 @@ private slots:
         QVERIFY(!out.contains("Mine"));
         QCOMPARE(run({"symbols", "plug", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["symbols"].toArray().first().toString(), QString("plug"));
+        // In the language of the desktop, and in English.
+        QCOMPARE(run({"symbols", "koffie"}), 1);
+        QVERIFY(QDir(dir.path()).mkpath(".config/omarchy"));
+        QVERIFY(write(dir.filePath(".config/omarchy/language"), "nl\n"));
+        QCOMPARE(run({"symbols", "koffie"}, &out), 0);
+        QVERIFY(out.startsWith("coffee\n"));
+        QCOMPARE(run({"symbols", "plug"}, &out), 0);
+        QVERIFY(out.startsWith("plug\n"));
     }
 };
 

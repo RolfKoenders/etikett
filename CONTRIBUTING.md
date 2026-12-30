@@ -21,7 +21,7 @@ The same tests run on every pull request.
 | --- | --- |
 | `src/starters.cpp` | The templates. The tests check that each fits and that its codes scan |
 | `sets/` | Sets of labels to share. [How to add yours](sets/README.md), no code needed |
-| `src/i18n/` | Translations. `en.json` lists every text. For a new language, copy it, translate the right side, and add the file to `src/resources.qrc` |
+| `src/i18n/` | Translations. `en.json` lists every text. For a new language, copy it, translate the right side, and add the file to `src/resources.qrc`. `symbols/` has the words that find the symbols, one file per language, with the usual word first |
 | `src/render.cpp` | From a label to the printer's dots |
 | `src/protocol.h`, `src/bluezlink.cpp` | What the printer understands, and Bluetooth |
 | `src/*.qml` | The window |

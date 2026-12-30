@@ -7,6 +7,7 @@
 #include "printer.h"
 #include "simulator.h"
 #include "symbols.h"
+#include "translator.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
@@ -201,6 +202,14 @@ QStringList problemsOf(const Label &label) {
     return problems;
 }
 
+// Printing refuses such paper by itself, also with --force.
+QStringList problemsAndPaperOf(const Label &label) {
+    QStringList problems = problemsOf(label);
+    if (label.paper == Label::Continuous)
+        problems.prepend("Can't print on endless paper yet, it has no gap to stop at. Choose another paper");
+    return problems;
+}
+
 std::unique_ptr<Link> makeLink(bool simulate) {
     if (simulate)
         return std::make_unique<SimulatedLink>();
@@ -300,7 +309,7 @@ int check(const QStringList &arguments) {
         const LabelSet set = LabelSet::fromFile(files.first(), &error);
         QStringList problems;
         for (const Label &one : set.labels)
-            for (const QString &problem : problemsOf(one))
+            for (const QString &problem : problemsAndPaperOf(one))
                 problems << one.name + ": " + problem;
         if (error.isEmpty()) {
             say(options.parser.isSet("json"), {{"ok", problems.isEmpty()}, {"labels", set.labels.size()}, {"problems", QJsonArray::fromStringList(problems)}},
@@ -313,7 +322,7 @@ int check(const QStringList &arguments) {
     }
     if (!readLabel(options.parser, &label, &error))
         return fail(error);
-    const QStringList problems = problemsOf(label);
+    const QStringList problems = problemsAndPaperOf(label);
     say(options.parser.isSet("json"), {{"ok", problems.isEmpty()}, {"problems", QJsonArray::fromStringList(problems)}},
         problems.isEmpty() ? "Nothing wrong." : problems.join('\n'));
     return problems.isEmpty() ? 0 : 1;
@@ -446,9 +455,9 @@ int templates(const QStringList &arguments) {
 
 int symbols(const QStringList &arguments) {
     Options options("symbols", "The names of symbols, best match first.", false);
-    options.parser.addPositionalArgument("words", "What to look for, in English.", "[words]");
+    options.parser.addPositionalArgument("words", "What to look for, in English or the language of your desktop.", "[words]");
     options.parser.process(arguments);
-    const QStringList found = Symbols::search(options.parser.positionalArguments().mid(1).join(' '));
+    const QStringList found = Symbols::search(options.parser.positionalArguments().mid(1).join(' '), Translator().language());
     if (found.isEmpty())
         return fail("No symbol by that name.");
     say(options.parser.isSet("json"), {{"symbols", QJsonArray::fromStringList(found)}}, found.join('\n'));

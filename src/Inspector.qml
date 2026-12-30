@@ -383,9 +383,17 @@ Flickable {
                 Layout.fillWidth: true
                 value: editor.paper
                 options: [{ value: 0, text: qsTr("Labels"), hint: qsTr("Separate labels with a gap between them") },
-                          { value: 1, text: qsTr("Marked"), hint: qsTr("Paper with a black mark on its back") },
-                          { value: 2, text: qsTr("Endless"), hint: qsTr("One long tape") }]
+                          { value: 1, text: qsTr("Marked"), hint: qsTr("Paper with a black mark on its back") }]
                 onPicked: value => editor.paper = value
+            }
+            // From before endless paper was taken out of the choices above.
+            RowLayout {
+                objectName: "endlessPaper"
+                Layout.fillWidth: true
+                visible: editor.paper === 2
+                spacing: 10
+                Glyph { name: "triangle-exclamation-point"; color: Ui.warn; Layout.alignment: Qt.AlignTop }
+                Txt { Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; text: qsTr("Can't print on endless paper yet, it has no gap to stop at. Choose another paper") }
             }
             RowLayout {
                 Layout.fillWidth: true
