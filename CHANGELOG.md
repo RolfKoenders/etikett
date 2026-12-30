@@ -4,6 +4,7 @@
 
 - Lines you typed with Enter stay whole when the text grows to fit its box, as long as it stays readable.
 - The library shows the labels you deleted, and puts them back, until you empty the trash.
+- Paste a list and get a label for each line, without a row of names above it. In the terminal: `etikett print --list spices.txt`.
 - Find symbols in Dutch too: "koffie", "kabel" and "kerstmis" show what you mean, in the window and with `etikett symbols`. English words keep working.
 - Endless paper is no longer offered, until it is tried on the printer. After a print the printer looks for a gap, and would feed about 30 cm. A label that already has it still opens, and says why it can't be printed.
 
