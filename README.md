@@ -17,7 +17,7 @@ A native [Omarchy](https://omarchy.org) app that follows your theme and works fr
 - **Text, codes, pictures, 2,200 symbols and shapes,** in any font you have installed.
 - **Codes that scan.** Etikett reads its own QR and barcodes back, and warns you when a phone couldn't.
 - **Things make room.** Add a code to a label, and the text moves aside.
-- **Batches.** Paste a table and `{Name}` differs on every label. `{n:00}` counts, `{date+5d}` is five days from now.
+- **Batches.** Paste a list for a label per line, or a table and `{Name}` differs on every label. `{n:00}` counts, `{date+5d}` is five days from now.
 - **Sets to share.** Put your labels in one file for someone else, or add theirs.
 - **No pairing, no save button.** Turn the printer on and print. Every label is kept in the library.
 
@@ -57,6 +57,7 @@ It is also in [OmaStore](https://github.com/KitsuneForgering/OmaStore), as `Rolf
 | --- | --- |
 | `T` `C` `Y` `I` | Text, QR code, symbol, picture |
 | `O` | Library and templates |
+| `Ctrl+Space` `Ctrl+P` | In the library: select a label, and print what is selected |
 | `Space` `Enter` | Print |
 | `P` | Printer, and a test label to line up the print |
 | `?` | All the others |
@@ -77,6 +78,7 @@ Give it a key of its own in Hyprland.
 etikett print --text "Winter clothes" --copies 2
 etikett print --qr "https://omarchy.org" --text "Scan me"
 etikett print label.etikett --table people.csv
+etikett print --list spices.txt
 etikett templates "USB-C cable" | sed 's/100 W/60 W/' | etikett print -
 etikett render --text "Look first" -o label.png
 etikett sets add spice-jars.etikett

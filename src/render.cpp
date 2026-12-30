@@ -55,7 +55,11 @@ struct Block {
     int spacing = 0; // from baseline to baseline
 };
 
-Block layOut(const QString &text, const QFont &font, int width, int spacing) {
+// Letters smaller than this, a font of 2 mm, are hard to read.
+constexpr int kReadable = 16;
+
+// Without wrapping, every line stays as it was typed, however wide that gets.
+Block layOut(const QString &text, const QFont &font, int width, int spacing, bool wrap) {
     Block block;
     const QFontMetrics metrics(font);
     for (const QString &paragraph : text.split('\n')) {
@@ -65,7 +69,7 @@ Block layOut(const QString &text, const QFont &font, int width, int spacing) {
         }
         QTextLayout layout(paragraph, font);
         QTextOption option;
-        option.setWrapMode(QTextOption::WordWrap);
+        option.setWrapMode(wrap ? QTextOption::WordWrap : QTextOption::NoWrap);
         layout.setTextOption(option);
         layout.beginLayout();
         for (QTextLine line = layout.createLine(); line.isValid(); line = layout.createLine()) {
@@ -99,24 +103,34 @@ QImage drawText(const ElementMap &e, const QString &text, const QSize &size, QSt
     font.setItalic(e["italic"].toBool());
     font.setHintingPreference(QFont::PreferFullHinting);
     const int spacing = e["spacing"].toInt();
-    const auto fits = [&](int pixels) {
+    const auto fits = [&](int pixels, bool wrap) {
         font.setPixelSize(pixels);
-        const Block block = layOut(text, font, size.width(), spacing);
+        const Block block = layOut(text, font, size.width(), spacing, wrap);
         return block.width <= size.width() && block.height <= size.height();
     };
-    int pixels = e["size"].toInt();
-    if (e["fit"].toBool()) {
+    const auto largest = [&](bool wrap) {
         int low = 6, high = qMax(7, size.height() * 2);
         while (high - low > 1) {
             const int middle = (low + high) / 2;
-            (fits(middle) ? low : high) = middle;
+            (fits(middle, wrap) ? low : high) = middle;
         }
-        pixels = low;
+        return low;
+    };
+    int pixels = e["size"].toInt();
+    bool wrap = true;
+    if (e["fit"].toBool()) {
+        // Lines someone typed win over larger letters, while they can be read.
+        if (text.contains('\n')) {
+            pixels = largest(false);
+            wrap = pixels < kReadable;
+        }
+        if (wrap)
+            pixels = largest(true);
     }
-    if (!fits(pixels) && problem)
+    if (!fits(pixels, wrap) && problem)
         *problem = Words::tr("The text doesn't fit in its box");
     font.setPixelSize(pixels);
-    const Block block = layOut(text, font, size.width(), spacing);
+    const Block block = layOut(text, font, size.width(), spacing, wrap);
 
     QPainter painter(&tile);
     painter.setRenderHint(QPainter::TextAntialiasing);

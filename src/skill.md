@@ -15,7 +15,9 @@ etikett print --text "Winter clothes" --copies 2             # print it
 etikett print --qr "https://example.com" --text "Scan me"
 etikett print "Guest Wi-Fi"                                  # a label from the user's library, by name
 etikett print label.etikett --set Name=Bob --set Desk=12     # fill in {Name} and {Desk}
-etikett print label.etikett --table people.csv               # one label for each row
+etikett print label.etikett --table people.csv               # one label for each row, the first row has the names
+etikett print --list spices.txt                              # one label for each line, no row of names
+etikett print label.etikett --list spices.txt                # the same, on a label with {1} where the line goes
 etikett check label.etikett --json                           # what is wrong with it, before printing
 etikett list --json                                          # the user's library
 etikett templates                                            # more than 100 designs to start from
@@ -56,6 +58,6 @@ JSON. Positions are in dots from the paper's top left corner: 240 by 112 for 30 
 - `shape`: `form` (rounded, rectangle, ellipse, line), `thickness`, `filled`, `corner`.
 - `image`: `data`, a base64 PNG; `mode` (auto, drawing, photo, atkinson, pattern).
 - `paper`: 0 for labels with gaps, 1 for black marks, 2 for endless tape, which can't be printed yet.
-- In texts: `{date}`, `{date+7d:d MMM}`, `{time}`, `{n:000}` to count up, and `{Column}` from a table.
+- In texts: `{date}`, `{date+7d:d MMM}`, `{time}`, `{n:000}` to count up, `{Column}` from a table, and `{1}` for the line of a list.
 
 A set to share is one file with whole labels in it, without an `id` and each with a `name`: `{"etikett": 1, "name": "Spices", "labels": [{…}, {…}]}`. `etikett check` takes a set too.

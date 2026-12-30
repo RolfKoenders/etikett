@@ -107,7 +107,7 @@ Flickable {
             Repeater {
                 model: [{ text: qsTr("Date"), insert: "{date}" }, { text: qsTr("In a week"), insert: "{date+7d}" },
                         { text: qsTr("Time"), insert: "{time}" }, { text: qsTr("Number"), insert: "{n}" }]
-                    .concat(editor.columns.map(c => ({ text: c, insert: "{" + c + "}" })))
+                    .concat(editor.columns.map(c => ({ text: editor.isList ? qsTr("Line of the list") : c, insert: "{" + c + "}" })))
                 Btn {
                     id: chip
                     required property var modelData
@@ -428,9 +428,10 @@ Flickable {
                 wrapMode: Text.Wrap
                 font.pixelSize: 12
                 color: Ui.dim
-                text: editor.columns.length ? qsTr("One label for each of %Ln rows, with {%1} filled in.", "", editor.records).arg(editor.columns.join("} {"))
+                text: editor.isList ? qsTr("One label for each of %Ln lines, which goes where {1} is.", "", editor.records)
+                    : editor.columns.length ? qsTr("One label for each of %Ln rows, with {%1} filled in.", "", editor.records).arg(editor.columns.join("} {"))
                     : editor.usesCounter ? qsTr("The number goes up by one on every label.")
-                    : qsTr("Print many different labels in one go, from a table or with a number that counts up.")
+                    : qsTr("Print many different labels in one go, from a list, a table or with a number that counts up.")
             }
             RowLayout {
                 visible: !editor.columns.length && editor.usesCounter
@@ -448,13 +449,13 @@ Flickable {
                 spacing: 4
                 Repeater {
                     model: editor.columns
-                    Btn { required property string modelData; implicitHeight: 24; leftPadding: 8; glyph: "plus"; glyphSize: 11; text: modelData; hint: qsTr("Put it on the label"); onClicked: editor.add("text", { text: "{" + modelData + "}" }) }
+                    Btn { required property string modelData; implicitHeight: 24; leftPadding: 8; glyph: "plus"; glyphSize: 11; text: editor.isList ? qsTr("Line of the list") : modelData; hint: qsTr("Put it on the label"); onClicked: editor.add("text", { text: "{" + modelData + "}" }) }
                 }
             }
             RowLayout {
                 spacing: 8
-                Btn { Layout.fillWidth: true; glyph: "table-2"; text: editor.columns.length ? qsTr("Edit table") : qsTr("Use a table"); onClicked: inspector.pickTable() }
-                Btn { visible: editor.columns.length > 0; glyph: "x"; hint: qsTr("Remove the table"); onClicked: editor.clearTable() }
+                Btn { Layout.fillWidth: true; glyph: "table-2"; text: editor.isList ? qsTr("Edit list") : editor.columns.length ? qsTr("Edit table") : qsTr("Use a list or table"); onClicked: inspector.pickTable() }
+                Btn { visible: editor.columns.length > 0; glyph: "x"; hint: editor.isList ? qsTr("Remove the list") : qsTr("Remove the table"); onClicked: editor.clearTable() }
             }
         }
 

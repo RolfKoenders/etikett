@@ -82,6 +82,13 @@ public:
     // Any of those in the trash.
     Q_INVOKABLE bool putBack(const QString &id);
     Q_INVOKABLE void save();
+    // Cards are items of labels and templates. "rolls": those that need the same
+    // paper together, the most labels first, each with length, width, paper,
+    // cards, count (a batch is as many as it prints) and problems. "left": why
+    // any others can't be printed.
+    Q_INVOKABLE QVariantMap byPaper(const QVariantList &cards);
+    // The head's lines for all of them, batches whole.
+    Q_INVOKABLE QVariantList pages(const QVariantList &cards);
     void retranslate() { emit templatesChanged(); }
 
 signals:
@@ -95,6 +102,8 @@ private:
     bool importLabel(Label label);
     bool trash(const QString &path, const QString &name);
     void refreshSets();
+    // One for each card. A card that is gone gives an empty label.
+    QVector<Label> labelsOf(const QVariantList &cards) const;
     bool refreshDeleted();
     bool takeBack(const QString &inTrash, const QString &path);
 

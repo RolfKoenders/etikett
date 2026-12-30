@@ -334,13 +334,6 @@ void Editor::refreshTime() {
         refresh();
 }
 
-bool Editor::blank() const {
-    return std::all_of(m_label.elements.begin(), m_label.elements.end(), [](const ElementMap &e) {
-        const QString type = e["type"].toString();
-        return (type == "text" || type == "code") && e["text"].toString().trimmed().isEmpty();
-    });
-}
-
 int Editor::codeCount() const {
     int count = 0;
     for (const ElementMap &e : m_label.elements)
@@ -977,12 +970,19 @@ void Editor::cancelGesture() {
     refresh();
 }
 
-bool Editor::setTable(const QString &text) {
+bool Editor::setTable(const QString &text, bool names) {
     QStringList columns;
     QVector<QStringList> rows;
-    if (!Label::parseTable(text, &columns, &rows))
+    if (!(names ? Label::parseTable(text, &columns, &rows) : Label::parseList(text, &columns, &rows)))
         return false;
     change({}, [&](Label &label) {
+        // The only column got another name: what is on the label follows.
+        if (label.columns.size() == 1 && columns.size() == 1 && !label.uses(columns.first())) {
+            const QString from = '{' + label.columns.first() + '}', to = '{' + columns.first() + '}';
+            for (ElementMap &e : label.elements)
+                if (e.contains("text"))
+                    e["text"] = e["text"].toString().replace(from, to, Qt::CaseInsensitive);
+        }
         label.columns = columns;
         label.rows = rows;
     });
@@ -994,7 +994,11 @@ bool Editor::setTable(const QString &text) {
 
 bool Editor::loadTable(const QUrl &file) {
     QFile source(file.toLocalFile());
-    return source.open(QIODevice::ReadOnly) && setTable(QString::fromUtf8(source.readAll()));
+    if (!source.open(QIODevice::ReadOnly))
+        return false;
+    const QString text = QString::fromUtf8(source.readAll());
+    // A plain text file can be a list, the others are tables.
+    return setTable(text, !file.path().endsWith(".txt", Qt::CaseInsensitive) || startsWithNames(text));
 }
 
 void Editor::clearTable() {
@@ -1007,16 +1011,18 @@ void Editor::clearTable() {
 QString Editor::tableText() const {
     if (m_label.columns.isEmpty())
         return {};
-    const auto line = [](const QStringList &cells) {
+    const auto line = [list = isList()](const QStringList &cells) {
         QStringList quoted;
         for (QString cell : cells) {
-            if (cell.contains(',') || cell.contains('"') || cell.contains('\n'))
+            if ((!list && cell.contains(',')) || cell.contains('"') || cell.contains('\n'))
                 cell = '"' + cell.replace('"', "\"\"") + '"';
             quoted << cell;
         }
         return quoted.join(", ");
     };
-    QStringList lines{line(m_label.columns)};
+    QStringList lines;
+    if (!isList())
+        lines << line(m_label.columns);
     for (const QStringList &row : m_label.rows)
         lines << line(row);
     return lines.join('\n');

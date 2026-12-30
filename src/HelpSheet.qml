@@ -20,7 +20,8 @@ Sheet {
                 ["Space", qsTr("Print")], ["O", qsTr("Library")], ["N", qsTr("New label")], ["P", qsTr("Printer")], ["G", qsTr("Show every dot")], ["PgUp PgDn", qsTr("Walk through a batch")],
                 ["Ctrl+Z", qsTr("Undo")], ["Ctrl+Shift+Z", qsTr("Redo")], ["Ctrl+C X V", qsTr("Copy, cut and paste")], ["Ctrl+D", qsTr("Duplicate")], ["Delete", qsTr("Delete")],
                 ["Shift+drag", qsTr("Drag in a straight line")], ["Alt+drag", qsTr("Drag a copy")], ["Ctrl+drag", qsTr("Drag without snapping")],
-                ["Ctrl+wheel", qsTr("Zoom, also with Ctrl and + or -")], ["Ctrl+0", qsTr("See the whole label")], ["Ctrl+E", qsTr("Export a picture")], ["Ctrl+B I", qsTr("Bold and italic")], ["?", qsTr("Show or hide the shortcuts")], ["Q", qsTr("Quit")]
+                ["Ctrl+wheel", qsTr("Zoom, also with Ctrl and + or -")], ["Ctrl+0", qsTr("See the whole label")], ["Ctrl+E", qsTr("Export a picture")], ["Ctrl+B I", qsTr("Bold and italic")], ["?", qsTr("Show or hide the shortcuts")], ["Q", qsTr("Quit")],
+                ["Ctrl+Space", qsTr("Select in the library")], ["Ctrl+Shift+P", qsTr("Print a whole set")]
             ]
             RowLayout {
                 required property var modelData

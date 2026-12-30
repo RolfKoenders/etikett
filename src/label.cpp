@@ -9,6 +9,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <optional>
 
 namespace {
 
@@ -107,6 +108,13 @@ void Element::setBox(ElementMap &e, const QRect &box) {
     e["h"] = box.height();
 }
 
+bool Label::blank() const {
+    return std::all_of(elements.begin(), elements.end(), [](const ElementMap &e) {
+        const QString type = e["type"].toString();
+        return (type == "text" || type == "code") && e["text"].toString().trimmed().isEmpty();
+    });
+}
+
 bool Label::uses(const QString &variable) const {
     const QRegularExpression used("\\{" + QRegularExpression::escape(variable) + "([:+-][^{}]*)?\\}",
                                   QRegularExpression::CaseInsensitiveOption);
@@ -131,7 +139,7 @@ QString Label::suggestedName() const {
             const QString whole = e.value("text").toString();
             QString text = QString(whole).remove(variable).simplified();
             if (text.isEmpty())
-                text = QString(whole).remove('{').remove('}').simplified();
+                text = (isList() ? expand(whole, 0) : QString(whole).remove('{').remove('}')).simplified();
             if (!text.isEmpty())
                 return text.size() > 40 ? text.left(39).trimmed() + QChar(0x2026) : text;
         }
@@ -334,16 +342,17 @@ QString Label::expand(const QString &text, int record, const QDateTime &now) con
     return out + text.mid(last);
 }
 
-bool Label::parseTable(const QString &text, QStringList *columns, QVector<QStringList> *rows) {
-    columns->clear();
-    rows->clear();
-    const QString first = text.section('\n', 0, 0);
-    QChar separator = ',';
-    if (first.contains('\t'))
-        separator = '\t';
-    else if (first.count(';') > first.count(','))
-        separator = ';';
+namespace {
 
+QChar separatorOf(const QString &text) {
+    const QString first = text.section('\n', 0, 0);
+    if (first.contains('\t'))
+        return '\t';
+    return first.count(';') > first.count(',') ? ';' : ',';
+}
+
+// The lines that have something in them. Without a separator, each is one cell.
+QVector<QStringList> readLines(const QString &text, std::optional<QChar> separator) {
     QVector<QStringList> lines;
     QStringList line;
     QString cell;
@@ -367,7 +376,7 @@ bool Label::parseTable(const QString &text, QStringList *columns, QVector<QStrin
         } else if (c == '"' && cell.trimmed().isEmpty()) {
             cell.clear();
             quoted = true;
-        } else if (c == separator) {
+        } else if (separator && c == *separator) {
             line << cell.trimmed();
             cell.clear();
         } else if (c == '\n') {
@@ -378,6 +387,15 @@ bool Label::parseTable(const QString &text, QStringList *columns, QVector<QStrin
     }
     if (!cell.isEmpty() || !line.isEmpty())
         endLine();
+    return lines;
+}
+
+} // namespace
+
+bool Label::parseTable(const QString &text, QStringList *columns, QVector<QStringList> *rows) {
+    columns->clear();
+    rows->clear();
+    QVector<QStringList> lines = readLines(text, separatorOf(text));
     if (lines.size() < 2)
         return false;
     *columns = lines.takeFirst();
@@ -390,6 +408,18 @@ bool Label::parseTable(const QString &text, QStringList *columns, QVector<QStrin
         *rows << row.mid(0, columns->size());
     }
     return true;
+}
+
+bool Label::parseList(const QString &text, QStringList *columns, QVector<QStringList> *rows) {
+    *columns = {"1"};
+    *rows = readLines(text, {});
+    return !rows->isEmpty();
+}
+
+bool Label::startsWithNames(const QString &text) const {
+    const QStringList first = readLines(text, separatorOf(text)).value(0);
+    // A 1 is the start of a list of numbers, also when {1} is on the label.
+    return first.size() > 1 || (first.size() == 1 && first.first() != "1" && uses(first.first()));
 }
 
 Reach Reach::of(const Label &label, const QPoint &nudge) {
