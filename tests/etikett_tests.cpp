@@ -741,6 +741,49 @@ private slots:
         }
     }
 
+    void symbolsAreFoundInDutchToo() {
+        for (const auto &[word, symbol] : {std::pair{"koffie", "coffee"}, {"kabel", "cable"}, {"kerstmis", "tree-pine"}, {"Kat", "cat"}, {"ei", "egg"}})
+            QVERIFY2(Symbols::search(word, "nl").mid(0, 5).contains(symbol), word);
+        QCOMPARE(Symbols::search("stekker", "nl").first(), QString("plug"));
+        QCOMPARE(Symbols::search("harde schijf", "nl").first(), QString("hard-drive"));
+        QVERIFY(Symbols::search("koffie").isEmpty());
+        QVERIFY(Symbols::search("koffie", "de").isEmpty());
+        // A region takes the words of its language.
+        QCOMPARE(Symbols::search("koffie", "nl-BE"), Symbols::search("koffie", "nl"));
+        // English finds what it did, and an exact name stays on top.
+        for (const char *word : {"plug", "cat", "winter", "christmas", "map", "coffee cup"}) {
+            const QStringList english = Symbols::search(word), dutch = Symbols::search(word, "nl");
+            QVERIFY(!english.isEmpty());
+            if (Symbols::has(word))
+                QCOMPARE(dutch.first(), QString(word));
+            for (const QString &name : english)
+                QVERIFY2(dutch.contains(name), qPrintable(word + (": " + name)));
+        }
+    }
+
+    void everyLanguageNamesTheSuggestedSymbols() {
+        QSet<QString> suggested;
+        for (const auto &[name, symbols] : Symbols::groups())
+            suggested += QSet<QString>(symbols.begin(), symbols.end());
+        const QDir folder(QFileInfo(QFINDTESTDATA("../src/i18n/symbols/nl.json")).absolutePath());
+        QStringList problems;
+        for (const QFileInfo &file : folder.entryInfoList({"*.json"}, QDir::Files)) {
+            const QString code = file.completeBaseName();
+            const QJsonObject words = readCatalog(file.filePath());
+            for (const QString &symbol : suggested)
+                if (words.value(symbol).toString().isEmpty())
+                    problems << code + ": no words for " + symbol;
+            for (auto it = words.begin(); it != words.end(); ++it) {
+                if (!Symbols::has(it.key()))
+                    problems << code + ": there is no symbol " + it.key();
+                for (const QString &word : it.value().toString().split(' '))
+                    if (word != word.toLower() || !Symbols::search(word, code).contains(it.key()))
+                        problems << code + ": " + word + " does not find " + it.key();
+            }
+        }
+        QVERIFY2(problems.isEmpty(), qPrintable(problems.join('\n')));
+    }
+
     void everyTemplatePrintsWell() {
         int number = 0;
         QSet<QString> names;
@@ -2333,6 +2376,21 @@ private slots:
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }
 
+    void theSymbolSheetSearchesInDutch() {
+        Window w("qrc:/Main.qml", {}, "nl");
+        QVERIFY(w.window);
+        QObject *sheet = w.sheet("symbolSheet");
+        QMetaObject::invokeMethod(sheet, "open");
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        w.shot("symbols-nl");
+        w.type("kerstmis");
+        QTest::qWait(200);
+        w.shot("symbols-nl-kerstmis");
+        QVERIFY(w.window->findChild<QObject *>("symbolGrid")->property("model").toStringList().contains("tree-pine"));
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+        QLocale::setDefault(QLocale(QLocale::English, QLocale::Netherlands));
+    }
+
     void itReadsInDutchAndRightToLeft() {
         for (const char *language : {"nl", "ar"}) {
             Window w("qrc:/Main.qml", {}, language);
@@ -2359,6 +2417,7 @@ private slots:
             QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
             environment.insert("XDG_DATA_HOME", dir.filePath("data"));
             environment.insert("XDG_CONFIG_HOME", dir.filePath("config"));
+            environment.insert("HOME", dir.path());
             environment.remove("QT_QPA_PLATFORM");
             environment.remove("WAYLAND_DISPLAY");
             environment.remove("DISPLAY");
@@ -2428,6 +2487,14 @@ private slots:
         QVERIFY(!out.contains("Mine"));
         QCOMPARE(run({"symbols", "plug", "--json"}, &out), 0);
         QCOMPARE(QJsonDocument::fromJson(out)["symbols"].toArray().first().toString(), QString("plug"));
+        // In the language of the desktop, and in English.
+        QCOMPARE(run({"symbols", "koffie"}), 1);
+        QVERIFY(QDir(dir.path()).mkpath(".config/omarchy"));
+        QVERIFY(write(dir.filePath(".config/omarchy/language"), "nl\n"));
+        QCOMPARE(run({"symbols", "koffie"}, &out), 0);
+        QVERIFY(out.startsWith("coffee\n"));
+        QCOMPARE(run({"symbols", "plug"}, &out), 0);
+        QVERIFY(out.startsWith("plug\n"));
     }
 };
 
