@@ -107,6 +107,13 @@ void Element::setBox(ElementMap &e, const QRect &box) {
     e["h"] = box.height();
 }
 
+bool Label::blank() const {
+    return std::all_of(elements.begin(), elements.end(), [](const ElementMap &e) {
+        const QString type = e["type"].toString();
+        return (type == "text" || type == "code") && e["text"].toString().trimmed().isEmpty();
+    });
+}
+
 bool Label::uses(const QString &variable) const {
     const QRegularExpression used("\\{" + QRegularExpression::escape(variable) + "([:+-][^{}]*)?\\}",
                                   QRegularExpression::CaseInsensitiveOption);

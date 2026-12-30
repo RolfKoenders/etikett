@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Print from the library without opening a label: one, the ones you select, or a whole set. When they need different paper, it says so first and prints them one roll at a time.
 - The library shows the labels you deleted, and puts them back, until you empty the trash.
 
 ## 0.1.0

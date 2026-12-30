@@ -8,6 +8,10 @@ Rectangle {
     color: Ui.bg
     signal closed()
     signal share()
+    // subject: what the cards are together, when that has a name.
+    signal toPrint(var cards, string subject)
+    signal pickPrinter()
+    property alias hushed: bars.hushed
     readonly property string wanted: search.text.trim().toLowerCase()
     // Everything, only one's own labels, one group of templates, or one set.
     property string filter: ""
@@ -41,6 +45,42 @@ Rectangle {
     }
     readonly property int count: labels.length + templates.length + deleted.length
     property int current: 0
+    // The labels selected to be printed, by key, also those a search hides.
+    property var picks: []
+    readonly property var picked: picks.length ? library.labels.concat(library.templates).filter(c => picks.includes(keyOf(c))) : []
+    readonly property bool busy: printer.state === "printing" || printer.waiting
+    // Says so for a moment.
+    property bool finished: false
+    onFinishedChanged: if (finished) finishedTimer.restart()
+    Timer { id: finishedTimer; interval: 4500; onTriggered: page.finished = false }
+    function keyOf(card) { return card.id ? "label/" + card.id : (card.set || "") + "/" + card.index }
+    function flip(card) {
+        const key = keyOf(card)
+        picks = picks.includes(key) ? picks.filter(k => k !== key) : picks.concat([key])
+    }
+    function cardAt(index) { return index < labels.length ? labels[index] : templates[index - labels.length] }
+    function printCards(cards, subject) {
+        if (busy || !cards.length)
+            return
+        finished = false
+        toPrint(cards, subject || (cards.length === 1 ? cards[0].name || qsTr("Untitled") : ""))
+    }
+    // All of it, whatever a search leaves in view.
+    function printSet(id) {
+        const cards = library.templates.filter(t => t.set === id)
+        if (cards.length)
+            printCards(cards, cards[0].group)
+    }
+    // What needs other paper stays selected.
+    function printed(cards, later) {
+        const done = cards.map(keyOf), rest = later.map(keyOf)
+        picks = picks.filter(k => !done.includes(k) && !rest.includes(k)).concat(rest)
+    }
+    Connections {
+        target: printer
+        enabled: page.visible
+        function onFinished() { page.noted = false; page.back = ""; page.finished = true }
+    }
     // Deleting asks nothing, so it says what happened and how to take it back.
     property bool noted: false
     // The label that was put back, until something else happens.
@@ -56,16 +96,19 @@ Rectangle {
     function remove(id) {
         library.remove(id)
         back = ""
+        finished = false
         noted = library.canRestore
     }
     function removeSet(id) {
         filter = ""
         library.removeSet(id)
         back = ""
+        finished = false
         noted = library.canRestore
     }
     function putBack(label) {
         noted = false
+        finished = false
         back = library.putBack(label.id) ? label.name || qsTr("Untitled") : ""
     }
     readonly property int across: Math.max(2, Math.floor((width - 64 + 16) / 236))
@@ -74,6 +117,8 @@ Rectangle {
     function show() {
         library.refresh()
         back = ""
+        finished = false
+        picks = []
         search.text = ""
         filter = ""
         current = 0
@@ -84,6 +129,9 @@ Rectangle {
     function pick(index) {
         if (index >= labels.length + templates.length && index < count)
             return putBack(deleted[index - labels.length - templates.length])
+        // Opening one now would lose the others.
+        if (picked.length && index < count)
+            return flip(cardAt(index))
         if (index < labels.length)
             library.open(labels[index].id)
         else if (index < count)
@@ -123,7 +171,7 @@ Rectangle {
     onFilterChanged: { current = 0; flick.contentY = 0 }
     onCountChanged: current = Math.max(0, Math.min(current, count - 1))
 
-    Keys.onEscapePressed: closed()
+    Keys.onEscapePressed: picked.length ? picks = [] : closed()
     Keys.onPressed: event => {
         const ctrl = event.modifiers & Qt.ControlModifier
         const mine = current < labels.length ? labels[current].id : ""
@@ -138,6 +186,12 @@ Rectangle {
             remove(mine)
         else if (event.key === Qt.Key_D && ctrl && mine)
             library.duplicate(mine)
+        else if (event.key === Qt.Key_P && ctrl && event.modifiers & Qt.ShiftModifier)
+            printSet((sections.find(s => current >= s.from && current < s.from + s.items.length) || {}).set || "")
+        else if (event.key === Qt.Key_P && ctrl)
+            printCards(picked.length ? picked : cardAt(current) ? [cardAt(current)] : [])
+        else if ((event.key === Qt.Key_Space && ctrl || event.key === Qt.Key_Insert) && cardAt(current))
+            flip(cardAt(current))
         else if (event.key === Qt.Key_Z && ctrl && library.canRestore && !search.text)
             library.restore()
         else
@@ -156,11 +210,14 @@ Rectangle {
         property bool own: false
         property bool gone: false
         readonly property bool chosen: page.current === place
+        readonly property bool taken: !gone && page.picks.includes(page.keyOf(info))
         onChosenChanged: if (chosen && page.visible) page.reveal(card)
         width: page.cardWidth
         height: Math.round(width * 0.56) + 34
         Accessible.role: Accessible.Button
         Accessible.name: info.name || qsTr("Untitled")
+        Accessible.checkable: page.picked.length > 0 && !gone
+        Accessible.checked: taken
         Accessible.onPressAction: page.pick(place)
         Rectangle {
             id: frame
@@ -181,14 +238,28 @@ Rectangle {
                 opacity: status === Image.Ready ? card.gone && !hover.hovered ? 0.5 : 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 120 } }
             }
+            Btn {
+                objectName: "selectCard"
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.margins: 6
+                visible: !card.gone && (hover.hovered || page.picked.length > 0)
+                checked: card.taken
+                glyph: card.taken ? "square-check" : "square"
+                hint: qsTr("Select")
+                keys: "Ctrl+Space"
+                focusPolicy: Qt.NoFocus
+                onClicked: { page.current = card.place; page.flip(card.info) }
+            }
             Row {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: 6
                 spacing: 4
-                visible: card.own && hover.hovered
-                Btn { glyph: "copy"; hint: qsTr("Duplicate"); keys: "Ctrl+D"; focusPolicy: Qt.NoFocus; onClicked: library.duplicate(card.info.id) }
-                Btn { danger: true; glyph: "trash"; hint: qsTr("Move to the trash"); keys: "Del"; focusPolicy: Qt.NoFocus; onClicked: page.remove(card.info.id) }
+                visible: !card.gone && hover.hovered
+                Btn { objectName: "printCard"; glyph: "printer"; hint: qsTr("Print"); keys: "Ctrl+P"; enabled: !page.busy; focusPolicy: Qt.NoFocus; onClicked: page.printCards([card.info]) }
+                Btn { visible: card.own; glyph: "copy"; hint: qsTr("Duplicate"); keys: "Ctrl+D"; focusPolicy: Qt.NoFocus; onClicked: library.duplicate(card.info.id) }
+                Btn { visible: card.own; danger: true; glyph: "trash"; hint: qsTr("Move to the trash"); keys: "Del"; focusPolicy: Qt.NoFocus; onClicked: page.remove(card.info.id) }
             }
             Btn {
                 anchors.right: parent.right
@@ -209,7 +280,8 @@ Rectangle {
             Txt { text: card.info.length + "×" + card.info.width; color: Ui.dim; font.pixelSize: Ui.small }
         }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: page.pick(card.place) }
+        TapHandler { acceptedModifiers: Qt.NoModifier; onTapped: page.pick(card.place) }
+        TapHandler { acceptedModifiers: Qt.ControlModifier; enabled: !card.gone; onTapped: { page.current = card.place; page.flip(card.info) } }
     }
 
     ColumnLayout {
@@ -234,6 +306,7 @@ Rectangle {
                 // The page gets its keys before the field makes something of them.
                 Keys.forwardTo: page
             }
+            Btn { objectName: "stopPrint"; visible: page.busy; glyph: "square"; glyphSize: 12; text: printer.waiting ? qsTr("Cancel") : qsTr("Stop, %1 of %2").arg(printer.done).arg(printer.total); hint: printer.waiting ? "" : qsTr("Stops after this label"); focusPolicy: Qt.NoFocus; onClicked: printer.cancel() }
             Btn { objectName: "share"; visible: library.labels.length > 0; enabled: page.labels.length > 0; glyph: "share-2"; text: page.width < 860 ? "" : qsTr("Share"); hint: qsTr("Put your labels in one file, for someone else"); onClicked: page.share() }
             Btn { glyph: "folder-open"; text: page.width < 860 ? "" : qsTr("Import"); hint: qsTr("Labels and sets from a file"); onClicked: files.open("label", "import") }
             Btn { primary: true; glyph: "plus"; text: qsTr("New label"); onClicked: { library.save(); editor.newLabel(); page.closed() } }
@@ -259,6 +332,7 @@ Rectangle {
             }
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Ui.line }
+        PrintBars { id: bars; Layout.fillWidth: true; onPickPrinter: page.pickPrinter() }
         Flickable {
             id: flick
             objectName: "libraryCards"
@@ -288,7 +362,8 @@ Rectangle {
                             spacing: 8
                             Glyph { visible: section.modelData.gone; anchors.verticalCenter: parent.verticalCenter; name: "trash"; size: 13; color: Ui.dim }
                             Glyph { visible: section.modelData.set !== ""; anchors.verticalCenter: parent.verticalCenter; name: "layers"; size: 13; color: Ui.dim }
-                            Txt { width: Math.min(implicitWidth, parent.width - 60); anchors.verticalCenter: parent.verticalCenter; text: section.modelData.title; color: Ui.dim; elide: Text.ElideRight }
+                            Txt { width: Math.min(implicitWidth, parent.width - 100); anchors.verticalCenter: parent.verticalCenter; text: section.modelData.title; color: Ui.dim; elide: Text.ElideRight }
+                            Btn { objectName: section.modelData.set ? "printSet" : ""; visible: section.modelData.set !== ""; enabled: !page.busy; implicitHeight: 24; anchors.verticalCenter: parent.verticalCenter; quiet: true; glyph: "printer"; glyphSize: 13; hint: qsTr("Print the whole set"); keys: "Ctrl+Shift+P"; focusPolicy: Qt.NoFocus; onClicked: page.printSet(section.modelData.set) }
                             Btn { objectName: section.modelData.set ? "removeSet" : ""; visible: section.modelData.set !== ""; implicitHeight: 24; anchors.verticalCenter: parent.verticalCenter; quiet: true; danger: true; glyph: "trash"; glyphSize: 13; hint: qsTr("Remove this set"); focusPolicy: Qt.NoFocus; onClicked: page.removeSet(section.modelData.set) }
                             Txt { visible: section.modelData.gone; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Until you empty the trash"); color: Ui.dim; font.pixelSize: Ui.small }
                         }
@@ -316,6 +391,24 @@ Rectangle {
                 Txt { visible: page.count === 0; text: page.filter === page.own && !page.wanted ? qsTr("Your labels appear here by themselves") : qsTr("Nothing by that name"); color: Ui.dim }
             }
         }
+        Rectangle {
+            id: selection
+            objectName: "selectionBar"
+            Layout.fillWidth: true
+            visible: page.picked.length > 0
+            implicitHeight: 56
+            color: Ui.soft
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 32
+                anchors.rightMargin: 32
+                spacing: 12
+                Glyph { name: "square-check"; color: Ui.accent }
+                Txt { objectName: "selectionText"; Layout.fillWidth: true; text: qsTr("%Ln labels selected", "", page.picked.length); elide: Text.ElideRight }
+                Btn { objectName: "selectNone"; quiet: true; text: qsTr("Select none"); hint: qsTr("Select none"); keys: "Esc"; focusPolicy: Qt.NoFocus; onClicked: page.picks = [] }
+                Btn { objectName: "printSelected"; primary: true; enabled: !page.busy; glyph: "printer"; text: qsTr("Print"); hint: qsTr("Print what is selected"); keys: "Ctrl+P"; focusPolicy: Qt.NoFocus; onClicked: page.printCards(page.picked) }
+            }
+        }
     }
 
     Rectangle {
@@ -323,8 +416,8 @@ Rectangle {
         objectName: "removedNote"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 20
-        visible: page.noted || page.back !== ""
+        anchors.bottomMargin: 20 + (selection.visible ? selection.height : 0)
+        visible: page.noted || page.back !== "" || page.finished
         width: Math.min(parent.width - 64, removedRow.implicitWidth + 24)
         height: 48
         radius: Ui.radius
@@ -339,9 +432,9 @@ Rectangle {
             anchors.rightMargin: 8
             spacing: 12
             Glyph { name: page.noted ? "trash" : "check"; color: Ui.dim }
-            Txt { objectName: "removedText"; Layout.fillWidth: true; text: page.noted ? qsTr("“%1” is in the trash").arg(library.removedName || qsTr("Untitled")) : qsTr("“%1” is back in your labels").arg(page.back); elide: Text.ElideRight }
+            Txt { objectName: "removedText"; Layout.fillWidth: true; text: page.noted ? qsTr("“%1” is in the trash").arg(library.removedName || qsTr("Untitled")) : page.back ? qsTr("“%1” is back in your labels").arg(page.back) : qsTr("Printed"); elide: Text.ElideRight }
             Btn { objectName: "undoDelete"; visible: page.noted; primary: true; glyph: "undo-2"; text: qsTr("Undo"); hint: qsTr("Undo"); keys: "Ctrl+Z"; focusPolicy: Qt.NoFocus; onClicked: library.restore() }
-            Btn { quiet: true; glyph: "x"; hint: qsTr("Dismiss"); focusPolicy: Qt.NoFocus; onClicked: { page.noted = false; page.back = "" } }
+            Btn { quiet: true; glyph: "x"; hint: qsTr("Dismiss"); focusPolicy: Qt.NoFocus; onClicked: { page.noted = false; page.back = ""; page.finished = false } }
         }
     }
 }
