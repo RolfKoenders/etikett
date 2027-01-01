@@ -132,7 +132,7 @@ QVector<QPair<QString, QStringList>> Symbols::groups() {
          "handbag shirt jacket cap glasses watch gem umbrella footprints ribbon spool scissors tag tags"},
         {Words::tr("Tools"),
          "wrench hammer screwdriver drill pickaxe axe shovel ruler pencil-ruler paintbrush paint-roller paint-bucket spray-can "
-         "bolt nut cog settings toolbox anvil flashlight hard-hat construction traffic-cone scissors magnet car-battery fuel "
+         "bolt cog settings toolbox anvil flashlight hard-hat construction traffic-cone scissors magnet car-battery fuel "
          "cylinder weight laser"},
         {Words::tr("Power and devices"),
          "plug plug-zap power battery battery-full battery-low battery-charging zap cable usb hdmi-port ethernet-port router wifi "

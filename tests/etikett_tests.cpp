@@ -788,6 +788,9 @@ private slots:
             for (const QString &symbol : symbols)
                 QVERIFY2(Symbols::has(symbol), qPrintable(name + ": " + symbol));
         }
+        // This nut is a hazelnut: food, not something for a bolt.
+        for (const auto &[name, symbols] : groups)
+            QCOMPARE(symbols.contains("nut"), name == "Food and drink");
     }
 
     void symbolsAreFoundInDutchToo() {
