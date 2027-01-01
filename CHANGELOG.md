@@ -9,6 +9,7 @@
 - Print from the library without opening a label: one, the ones you select, or a whole set. When they need different paper, it says so first and prints them one roll at a time.
 - Endless paper is no longer offered, until it is tried on the printer. After a print the printer looks for a gap, and would feed about 30 cm. A label that already has it still opens, and says why it can't be printed.
 - The labels for spice jars fit with a wide font too, such as DejaVu Sans. Their letters are a little smaller.
+- The symbol group Tools no longer shows a hazelnut between the bolts.
 
 ## 0.1.0
 
