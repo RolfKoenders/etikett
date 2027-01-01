@@ -856,15 +856,30 @@ private slots:
     }
 
     // Those people share in sets/, and what the library makes of a set.
+    void everySharedSetPrintsWell_data() {
+        QTest::addColumn<QString>("font");
+        QTest::newRow("the font of the desktop") << QString();
+        // Labels without a font of their own get that of the desktop, which can be a wide one.
+        QTest::newRow("DejaVu Sans") << "DejaVu Sans";
+        QTest::newRow("JetBrains Mono") << "JetBrains Mono";
+    }
+
     void everySharedSetPrintsWell() {
+        QFETCH(QString, font);
+        if (!font.isEmpty() && !QFontDatabase::hasFamily(font))
+            QSKIP("This font isn't installed");
         const QStringList files = QDir(ETIKETT_SETS).entryList({"*.etikett"}, QDir::Files);
         QVERIFY(files.size() >= 3);
         for (const QString &file : files) {
             QString error;
             const LabelSet set = LabelSet::fromFile(QDir(ETIKETT_SETS).filePath(file), &error);
             QVERIFY2(error.isEmpty(), qPrintable(file + ": " + error));
-            for (const Label &label : set.labels) {
+            for (Label label : set.labels) {
                 const QString where = file + ", " + label.name + ": ";
+                for (ElementMap &e : label.elements) {
+                    if (e["type"] == "text" && e["font"].toString().isEmpty())
+                        e["font"] = font;
+                }
                 QVERIFY2(label.named, qPrintable(where + "has no name"));
                 QVERIFY2(!label.hasPassword() || label.uses("Password"), qPrintable(where + "has a Wi-Fi password"));
                 const Reach reach = Reach::of(label);
