@@ -64,7 +64,7 @@ int Editor::rowCount(const QModelIndex &parent) const {
 
 QHash<int, QByteArray> Editor::roleNames() const {
     return {{IdRole, "elementId"}, {TypeRole, "type"}, {XRole, "dotX"}, {YRole, "dotY"}, {WRole, "dotW"}, {HRole, "dotH"},
-            {LockedRole, "locked"}, {SelectedRole, "selected"}, {TitleRole, "title"}, {ProblemRole, "problem"}, {SymbolRole, "symbol"}};
+            {LockedRole, "locked"}, {SelectedRole, "selected"}, {TitleRole, "title"}, {ProblemRole, "problem"}, {SymbolRole, "symbol"}, {TextRole, "text"}};
 }
 
 QVariant Editor::data(const QModelIndex &index, int role) const {
@@ -81,6 +81,7 @@ QVariant Editor::data(const QModelIndex &index, int role) const {
     case WRole: return e["w"];
     case HRole: return e["h"];
     case LockedRole: return e["locked"];
+    case TextRole: return e.value("text").toString();
     case SelectedRole: return m_selection.contains(id);
     case ProblemRole: return m_drawing.problems.value(id, m_unreadable.value(id));
     case TitleRole:
@@ -575,6 +576,16 @@ void Editor::set(const QString &key, const QVariant &value) {
             edited[key] = value;
             e = Element::checked(edited);
         }
+    });
+}
+
+void Editor::setText(int id, const QString &text) {
+    change(QString("text %1").arg(id), [&](Label &label) {
+        for (ElementMap &e : label.elements)
+            if (e["id"].toInt() == id && e.contains("text")) {
+                e["text"] = text;
+                e = Element::checked(e);
+            }
     });
 }
 

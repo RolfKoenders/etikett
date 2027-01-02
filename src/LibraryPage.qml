@@ -7,6 +7,8 @@ Rectangle {
     id: page
     color: Ui.bg
     signal closed()
+    // A new label was begun from a template, and is there to be filled in.
+    signal begun()
     signal share()
     // subject: what the cards are together, when that has a name.
     signal toPrint(var cards, string subject)
@@ -200,11 +202,14 @@ Rectangle {
         // Opening one now would lose the others.
         if (picked.length)
             return flip(card)
-        if (isOwn(card))
+        const own = isOwn(card)
+        if (own)
             library.open(card.id)
         else
             use(card)
         closed()
+        if (!own)
+            begun()
     }
     function use(template) {
         if (template.set)

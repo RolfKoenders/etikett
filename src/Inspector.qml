@@ -9,6 +9,7 @@ Flickable {
     readonly property string type: current.type || ""
     readonly property bool one: editor.selectedCount === 1
     signal leave()
+    signal toPrint()
     signal pickFont()
     signal pickSymbol()
     signal pickTable()
@@ -29,6 +30,15 @@ Flickable {
         } else if (type === "symbol") {
             pickSymbol()
         }
+    }
+    function reveal(item) {
+        const top = item.mapToItem(column, 0, 0).y
+        contentY = Math.max(0, Math.min(top, Math.max(contentY, top + item.height + 32 - height)))
+    }
+    // To the first text of the label, with nothing selected.
+    function fillIn() {
+        contentY = 0
+        fields.enter(0)
     }
     onTypeChanged: contentY = 0
 
@@ -338,6 +348,83 @@ Flickable {
                 Btn { Layout.fillWidth: true; glyph: "contrast"; hint: qsTr("White on black"); keys: "X"; checked: !!inspector.current.invert; onClicked: editor.toggle("invert") }
                 Btn { Layout.fillWidth: true; visible: editor.selectedCount === 1; glyph: "bring-to-front"; hint: qsTr("Forward"); keys: "]"; onClicked: editor.restack(1) }
                 Btn { Layout.fillWidth: true; visible: editor.selectedCount === 1; glyph: "send-to-back"; hint: qsTr("Backward"); keys: "["; onClicked: editor.restack(-1) }
+            }
+        }
+
+        // ---- Every text of the label ----
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: {
+                let any = false
+                for (let i = 0; i < fields.count; ++i)
+                    any = fields.itemAt(i)?.fillable || any
+                return any && editor.selectedCount === 0
+            }
+            spacing: 8
+            Txt { text: qsTr("Fill in"); font.pixelSize: 15; font.bold: true }
+            Repeater {
+                id: fields
+                objectName: "fields"
+                model: editor
+                // Into the first field from a row on. False when there is none.
+                function enter(row) {
+                    for (let i = row; i < count; ++i)
+                        if (itemAt(i).fillable) {
+                            itemAt(i).enter()
+                            return true
+                        }
+                    return false
+                }
+                RowLayout {
+                    id: field
+                    required property int index
+                    required property int elementId
+                    required property string type
+                    required property string symbol
+                    required property string text
+                    readonly property bool fillable: type === "text" || type === "code"
+                    function enter() { words.area.forceActiveFocus(Qt.TabFocusReason) }
+                    function follow() { if (words.text !== text) words.text = text }
+                    onTextChanged: follow()
+                    Component.onCompleted: follow()
+                    Layout.fillWidth: true
+                    visible: fillable
+                    spacing: 10
+                    Glyph { name: field.symbol; size: 14; color: words.area.activeFocus ? Ui.accent : Ui.dim }
+                    Area {
+                        id: words
+                        objectName: "field"
+                        Layout.fillWidth: true
+                        // As many lines as it has, up to a few.
+                        implicitHeight: Math.min(84, area.contentHeight + area.topPadding + area.bottomPadding)
+                        placeholder: field.type === "text" ? qsTr("Type here") : qsTr("A link, a number, any text")
+                        onEdited: text => editor.setText(field.elementId, text)
+                        area.Accessible.name: field.type === "text" ? qsTr("Text") : qsTr("Code")
+                        area.onActiveFocusChanged: {
+                            if (!area.activeFocus)
+                                return
+                            if (area.focusReason === Qt.TabFocusReason || area.focusReason === Qt.BacktabFocusReason)
+                                area.selectAll()
+                            inspector.reveal(field)
+                        }
+                        area.Keys.onEscapePressed: inspector.leave()
+                        area.Keys.onReturnPressed: event => field.next(event)
+                        area.Keys.onEnterPressed: event => field.next(event)
+                    }
+                    function next(event) {
+                        // With Shift it is a new line.
+                        event.accepted = !(event.modifiers & Qt.ShiftModifier)
+                        if (event.accepted && !fields.enter(index + 1))
+                            inspector.toPrint()
+                    }
+                }
+            }
+            Txt {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                font.pixelSize: Ui.small
+                color: Ui.dim
+                text: qsTr("Enter goes to the next one, and then to Print. Shift+Enter starts a new line.")
             }
         }
 

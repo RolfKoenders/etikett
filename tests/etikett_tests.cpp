@@ -2172,6 +2172,7 @@ private slots:
         w.press(Qt::Key_Return);
         QVERIFY(!page->isVisible());
         QCOMPARE(w.app.library.labels().size(), 3); // kept once it is changed
+        w.press(Qt::Key_Escape); // out of its first text
         w.press(Qt::Key_O);
         QTest::qWait(300);
         w.shot("set-library");
@@ -2253,6 +2254,91 @@ private slots:
         w.press(Qt::Key_Return);
         QVERIFY(!page->isVisible());
         QCOMPARE(w.app.editor.elementCount(), 3);
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
+    void aTemplateIsFilledInFromOneList() {
+        Window w;
+        QVERIFY(w.window);
+        Editor &editor = w.app.editor;
+        // With a label that is not saved yet: it joins the library on the way.
+        editor.add("text", {{"text", "Mine"}});
+        const auto focus = [&] { return w.window->activeFocusItem(); };
+        const auto typing = [&] { return focus() && focus()->inherits("QQuickTextEdit"); };
+        // Of the field that is typed in.
+        const auto height = [&] {
+            const QQuickItem *field = focus();
+            while (field && field->objectName() != "field")
+                field = field->parentItem();
+            return field ? field->height() : 0;
+        };
+        const auto textOf = [&](int row) { return editor.label().elements[row]["text"].toString(); };
+        const auto pick = [&](const QString &name) {
+            w.press(Qt::Key_Escape);
+            w.press(Qt::Key_Escape);
+            w.press(Qt::Key_O);
+            QQuickItem *page = item(w.window->contentItem(), "libraryPage");
+            QTRY_VERIFY(page->isVisible());
+            w.type(name);
+            w.press(Qt::Key_Return);
+            QTRY_VERIFY(!page->isVisible());
+        };
+        QQuickItem *panel = item(w.window->contentItem(), "inspector");
+        panel->setProperty("contentY", 200);
+        // A code, a title and a note, and the first one is ready to be typed over.
+        pick("web page of a dev");
+        QCOMPARE(editor.elementCount(), 3);
+        QCOMPARE(editor.selectedCount(), 0);
+        QVERIFY(typing());
+        QCOMPARE(panel->property("contentY").toDouble(), 0.0);
+        QCOMPARE(focus()->property("selectedText").toString(), QString("http://nas.local"));
+        QTest::qWait(300);
+        w.shot("fill-in");
+        const double oneLine = height();
+        QVERIFY(oneLine >= 30);
+        const QImage before = editor.dots();
+        w.type("h");
+        QCOMPARE(textOf(0), QString("h"));
+        QVERIFY(editor.dots() != before);
+        w.type("i");
+        // Tab and back, and Enter, which only makes a line with Shift.
+        w.press(Qt::Key_Tab);
+        QVERIFY(typing());
+        QCOMPARE(focus()->property("selectedText").toString(), QString("nas"));
+        w.press(Qt::Key_Backtab, Qt::ShiftModifier);
+        QCOMPARE(focus()->property("selectedText").toString(), QString("hi"));
+        w.press(Qt::Key_Return);
+        w.type("a");
+        w.press(Qt::Key_Return, Qt::ShiftModifier);
+        w.type("b");
+        QCOMPARE(textOf(1), QString("a\nb"));
+        QCOMPARE(focus()->property("text").toString(), QString("a\nb"));
+        QTRY_VERIFY(height() > oneLine + 10);
+        w.press(Qt::Key_Return);
+        w.type("c");
+        QCOMPARE(textOf(2), QString("c"));
+        QCOMPARE(textOf(0), QString("hi"));
+        QCOMPARE(editor.selectedCount(), 0);
+        QTest::qWait(300);
+        w.shot("filled-in");
+        // The last one goes to Print, and from there it prints.
+        QObject *sheet = w.sheet("printSheet");
+        QVERIFY(!sheet->property("visible").toBool());
+        w.press(Qt::Key_Enter);
+        QTRY_VERIFY(sheet->property("opened").toBool());
+        QCOMPARE(textOf(2), QString("c"));
+        w.press(Qt::Key_Return);
+        QTRY_COMPARE(w.link.printer.prints.size(), 1);
+        QTRY_VERIFY(!sheet->property("visible").toBool());
+        // Each field is a step of its own to undo, and shows what came back.
+        editor.undo();
+        QCOMPARE(textOf(2), QString("nas.local"));
+        QCOMPARE(textOf(1), QString("a\nb"));
+        // Symbols and bars are passed over.
+        pick("frozen on");
+        QCOMPARE(focus()->property("selectedText").toString(), QString("Soup"));
+        w.press(Qt::Key_Return);
+        QCOMPARE(focus()->property("selectedText").toString(), QString("{date:d MMM yyyy}"));
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }
 

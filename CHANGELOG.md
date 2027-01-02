@@ -10,6 +10,7 @@
 - Keep order in the library: favorite labels and templates come first, sort by date or by name, and rename a label without opening it.
 - Endless paper is no longer offered, until it is tried on the printer. After a print the printer looks for a gap, and would feed about 30 cm. A label that already has it still opens, and says why it can't be printed.
 - The labels for spice jars fit with a wide font too, such as DejaVu Sans. Their letters are a little smaller.
+- Pick a template and fill it in right away: all its texts and codes are below each other, `Enter` or `Tab` goes to the next one, and `Enter` in the last one goes to Print. Any label shows them when nothing is selected.
 - The symbol group Tools no longer shows a hazelnut between the bolts.
 
 ## 0.1.0
