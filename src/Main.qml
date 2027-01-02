@@ -380,6 +380,7 @@ ApplicationWindow {
                         objectName: "inspector"
                         anchors.fill: parent
                         onLeave: bench.forceActiveFocus()
+                        onToPrint: if (!win.busy) printSheet.open()
                         onPickFont: fontSheet.open()
                         onPickSymbol: win.pickSymbol(true)
                         onPickTable: tableSheet.open()
@@ -395,6 +396,7 @@ ApplicationWindow {
             anchors.fill: parent
             visible: false
             onClosed: { visible = false; bench.forceActiveFocus() }
+            onBegun: inspector.fillIn()
             onShare: shareSheet.open()
             onToPrint: (cards, subject) => printSheet.show(cards, subject)
             onPickPrinter: printerSheet.open()

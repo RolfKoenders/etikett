@@ -44,7 +44,7 @@ class Editor : public QAbstractListModel {
     Q_PROPERTY(int record READ record WRITE setRecord NOTIFY changed)
 
 public:
-    enum Role { IdRole = Qt::UserRole + 1, TypeRole, XRole, YRole, WRole, HRole, LockedRole, SelectedRole, TitleRole, ProblemRole, SymbolRole };
+    enum Role { IdRole = Qt::UserRole + 1, TypeRole, XRole, YRole, WRole, HRole, LockedRole, SelectedRole, TitleRole, ProblemRole, SymbolRole, TextRole };
 
     explicit Editor(QObject *parent = nullptr);
 
@@ -117,6 +117,8 @@ public:
     // Changes the selected elements. Quick changes of the same key, such as
     // typing or a slider, undo as one.
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
+    // Of any text or code, selected or not.
+    Q_INVOKABLE void setText(int id, const QString &text);
     // On, unless all of them are.
     Q_INVOKABLE void toggle(const QString &key);
     Q_INVOKABLE void nudgeSelection(int dx, int dy);
