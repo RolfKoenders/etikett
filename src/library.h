@@ -14,11 +14,12 @@ class Editor;
 // saved by themselves, so there is no save button and nothing to lose.
 class Library : public QObject {
     Q_OBJECT
-    // Newest first: id, name, length, width, changed (a date), stamp, and what
-    // to know before sharing it: password (whether it has one), rows.
+    // Newest first: id, name, length, width, changed (a date), stamp, key and
+    // favorite, and what to know before sharing it: password (whether it has
+    // one), rows.
     Q_PROPERTY(QVariantList labels READ labels NOTIFY changed)
-    // Starting points: index, group, name, length, width, and for those from a
-    // set that was added, set (its id) and stamp.
+    // Starting points: index, group, name, length, width, key, favorite, and for
+    // those from a set that was added, set (its id) and stamp.
     Q_PROPERTY(QVariantList templates READ templates NOTIFY templatesChanged)
     // The set that was added last, until it has been shown.
     Q_PROPERTY(QString arrived READ arrived NOTIFY arrivedChanged)
@@ -28,6 +29,8 @@ class Library : public QObject {
     Q_PROPERTY(bool canRestore READ canRestore NOTIFY changed)
     // The name of what restore() brings back.
     Q_PROPERTY(QString removedName READ removedName NOTIFY changed)
+    // The order that was chosen, by name or else by date.
+    Q_PROPERTY(bool byName READ byName WRITE setByName NOTIFY byNameChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
 
 public:
@@ -40,6 +43,8 @@ public:
     QVariantList deleted() const { return m_deleted; }
     bool canRestore() const { return !m_removed.isEmpty(); }
     QString removedName() const { return m_removed.isEmpty() ? QString() : m_removed.last().name; }
+    bool byName() const { return m_byName; }
+    void setByName(bool byName);
     QString error() const { return m_error; }
 
     static QString defaultDirectory();
@@ -49,7 +54,7 @@ public:
         QString name;
         Label label;
     };
-    static QVector<Starter> starters();
+    static QVector<Starter> starters(bool translated = true);
     // Sets of labels made by others. Each is a file of its own.
     struct Kept {
         QString id;
@@ -75,6 +80,12 @@ public:
     Q_INVOKABLE void shown();
     Q_INVOKABLE bool share(const QStringList &ids, const QString &name, const QUrl &file);
     Q_INVOKABLE void duplicate(const QString &id);
+    // Without a name it is called after what is on it again. It keeps its place by date.
+    Q_INVOKABLE void rename(const QString &id, const QString &name);
+    // By the key of a label or a template.
+    Q_INVOKABLE void setFavorite(const QString &key, bool favorite);
+    // The same cards by name, with 2 before 10.
+    Q_INVOKABLE QVariantList sorted(QVariantList cards) const;
     Q_INVOKABLE void remove(const QString &id);
     Q_INVOKABLE void removeSet(const QString &id);
     // The last one deleted since the app opened.
@@ -96,6 +107,7 @@ signals:
     void templatesChanged();
     void errorChanged();
     void arrivedChanged();
+    void byNameChanged();
 
 private:
     void setError(const QString &error);
@@ -112,6 +124,8 @@ private:
     QVariantList m_labels;
     QVector<Kept> m_sets;
     QString m_arrived;
+    QStringList m_favorites;
+    bool m_byName;
     QTimer m_save;
     QString m_error;
     struct Removed {

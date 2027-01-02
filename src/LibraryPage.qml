@@ -13,10 +13,11 @@ Rectangle {
     signal pickPrinter()
     property alias hushed: bars.hushed
     readonly property string wanted: search.text.trim().toLowerCase()
-    // Everything, only one's own labels, one group of templates, or one set.
+    // Everything, the favorites, only one's own labels, one group of templates, or one set.
     property string filter: ""
     readonly property string own: "*"
     readonly property string gone: "-"
+    readonly property string liked: "+"
     // A set goes by its id, since it may be called what a group is called.
     readonly property var groups: {
         const all = []
@@ -25,40 +26,101 @@ Rectangle {
                 all.push({ key: t.set || t.group, text: t.group, set: t.set || "" })
         return all
     }
-    readonly property var labels: filter && filter !== own ? [] : library.labels.filter(l => (l.name || "").toLowerCase().includes(wanted))
+    readonly property bool hasFavorites: library.labels.concat(library.templates).some(c => c.favorite)
+    onHasFavoritesChanged: if (!hasFavorites && filter === liked) filter = ""
+    // In the order that was chosen, the favorites first.
+    function arranged(cards) {
+        const all = library.byName ? library.sorted(cards) : cards
+        return all.filter(c => c.favorite).concat(all.filter(c => !c.favorite))
+    }
+    readonly property var labels: filter && filter !== own && filter !== liked ? []
+        : arranged(library.labels.filter(l => (filter !== liked || l.favorite) && (l.name || "").toLowerCase().includes(wanted)))
     readonly property var deleted: filter && filter !== gone ? [] : library.deleted.filter(l => (l.name || "").toLowerCase().includes(wanted))
     readonly property var templates: filter === own || filter === gone ? []
-        : library.templates.filter(t => (!filter || (t.set || t.group) === filter) && (t.name + " " + t.group).toLowerCase().includes(wanted))
-    // The labels and then each group, with where its cards start.
+        : library.templates.filter(t => (!filter || (filter === liked ? t.favorite : (t.set || t.group) === filter)) && (t.name + " " + t.group).toLowerCase().includes(wanted))
+    // The favorites, the labels and then each group, with where its cards start.
+    // One group by itself has its favorites in front.
     readonly property var sections: {
-        const all = labels.length ? [{ title: qsTr("Your labels"), from: 0, items: labels, own: true, gone: false, set: "" }] : []
-        let from = labels.length
-        for (const group of groups) {
-            const items = templates.filter(t => (t.set || t.group) === group.key)
+        const all = [], apart = !filter || filter === liked
+        let from = 0
+        const add = (title, items, more) => {
             if (items.length)
-                all.push({ title: group.text, from: from, items: items, own: false, gone: false, set: group.set })
+                all.push(Object.assign({ title: title, from: from, items: items, liked: false, gone: false, set: "" }, more))
             from += items.length
         }
-        if (deleted.length)
-            all.push({ title: qsTr("Recently deleted"), from: from, items: deleted, own: false, gone: true, set: "" })
+        if (apart)
+            add(qsTr("Favorites"), arranged(labels.concat(templates).filter(c => c.favorite)), { liked: true })
+        add(qsTr("Your labels"), labels.filter(l => !apart || !l.favorite))
+        for (const group of groups)
+            add(group.text, arranged(templates.filter(t => (t.set || t.group) === group.key && (!apart || !t.favorite))), { set: group.set })
+        add(qsTr("Recently deleted"), deleted, { gone: true })
         return all
     }
+    readonly property var cards: [].concat(...sections.map(s => s.items))
     readonly property int count: labels.length + templates.length + deleted.length
     property int current: 0
     // The labels selected to be printed, by key, also those a search hides.
     property var picks: []
-    readonly property var picked: picks.length ? library.labels.concat(library.templates).filter(c => picks.includes(keyOf(c))) : []
+    readonly property var picked: picks.length ? arranged(library.labels).concat(library.templates).filter(c => picks.includes(c.key)) : []
     readonly property bool busy: printer.state === "printing" || printer.waiting
     // Says so for a moment.
     property bool finished: false
     onFinishedChanged: if (finished) finishedTimer.restart()
     Timer { id: finishedTimer; interval: 4500; onTriggered: page.finished = false }
-    function keyOf(card) { return card.id ? "label/" + card.id : (card.set || "") + "/" + card.index }
-    function flip(card) {
-        const key = keyOf(card)
-        picks = picks.includes(key) ? picks.filter(k => k !== key) : picks.concat([key])
+    // What is in the trash has no key.
+    function isOwn(card) { return !!(card && card.key && card.id) }
+    function flip(card) { picks = picks.includes(card.key) ? picks.filter(k => k !== card.key) : picks.concat([card.key]) }
+    // Does something to a card that can move it. The page follows it, or else
+    // stays where it is, with the same card the current one.
+    function move(card, follow, act) {
+        const homeOf = () => sections.findIndex(s => s.items.some(c => c.key === card.key))
+        const home = sections[homeOf()], top = flick.contentY - groupItems.itemAt(homeOf()).y
+        const here = follow ? card.key : (cards[current] || {}).key
+        steady = true
+        act()
+        for (let i = 0; i < groupItems.count; ++i)
+            groupItems.itemAt(i).arrange()
+        all.forceLayout()
+        const at = here ? cards.findIndex(c => c.key === here) : -1
+        if (at >= 0)
+            current = at
+        const still = sections.findIndex(s => s.title === home.title && s.set === home.set)
+        if (still >= 0)
+            flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, top + groupItems.itemAt(still).y))
+        steady = false
+        if (follow && itemAt(current))
+            reveal(itemAt(current))
     }
-    function cardAt(index) { return index < labels.length ? labels[index] : templates[index - labels.length] }
+    property bool steady: false
+    function like(card, follow) { move(card, follow, () => library.setFavorite(card.key, !card.favorite)) }
+    // The label that gets another name.
+    property var renaming: null
+    function rename(index) {
+        const item = itemAt(index)
+        if (!item)
+            return
+        current = index
+        reveal(item)
+        const at = item.mapToItem(page, 0, item.height - 31)
+        nameField.x = at.x
+        nameField.y = at.y
+        nameField.width = item.width
+        nameField.text = item.info.name
+        renaming = item.info
+        nameField.selectAll()
+        nameField.forceActiveFocus()
+    }
+    function endRename(keep) {
+        const label = renaming
+        if (!label)
+            return
+        renaming = null
+        search.forceActiveFocus()
+        // Otherwise a name that follows what is on the label would stop doing so.
+        if (!keep || nameField.text === label.name)
+            return
+        move(label, true, () => library.rename(label.id, nameField.text))
+    }
     function printCards(cards, subject) {
         if (busy || !cards.length)
             return
@@ -73,7 +135,7 @@ Rectangle {
     }
     // What needs other paper stays selected.
     function printed(cards, later) {
-        const done = cards.map(keyOf), rest = later.map(keyOf)
+        const done = cards.map(c => c.key), rest = later.map(c => c.key)
         picks = picks.filter(k => !done.includes(k) && !rest.includes(k)).concat(rest)
     }
     Connections {
@@ -115,7 +177,10 @@ Rectangle {
     readonly property real cardWidth: Math.floor((width - 64 - (across - 1) * 16) / across)
 
     function show() {
+        // Nothing is left to save, which would move the cards later on.
+        library.save()
         library.refresh()
+        renaming = null
         back = ""
         finished = false
         picks = []
@@ -127,17 +192,18 @@ Rectangle {
     }
     function takeFocus() { search.forceActiveFocus() }
     function pick(index) {
-        if (index >= labels.length + templates.length && index < count)
-            return putBack(deleted[index - labels.length - templates.length])
-        // Opening one now would lose the others.
-        if (picked.length && index < count)
-            return flip(cardAt(index))
-        if (index < labels.length)
-            library.open(labels[index].id)
-        else if (index < count)
-            use(templates[index - labels.length])
-        else
+        const card = cards[index]
+        if (!card)
             return
+        if (!card.key)
+            return putBack(card)
+        // Opening one now would lose the others.
+        if (picked.length)
+            return flip(card)
+        if (isOwn(card))
+            library.open(card.id)
+        else
+            use(card)
         closed()
     }
     function use(template) {
@@ -160,7 +226,13 @@ Rectangle {
             current = next.from + Math.min(end, (rows > 0 ? 0 : Math.floor(end / across) * across) + column)
         }
     }
+    function itemAt(index) {
+        const at = sections.findIndex(s => index >= s.from && index < s.from + s.items.length)
+        return at < 0 ? null : groupItems.itemAt(at).cardItems.itemAt(index - sections[at].from)
+    }
     function reveal(card) {
+        if (steady)
+            return
         const top = card.mapToItem(all, 0, 0).y
         if (top - 40 < flick.contentY)
             flick.contentY = Math.max(0, top - 40)
@@ -174,7 +246,8 @@ Rectangle {
     Keys.onEscapePressed: picked.length ? picks = [] : closed()
     Keys.onPressed: event => {
         const ctrl = event.modifiers & Qt.ControlModifier
-        const mine = current < labels.length ? labels[current].id : ""
+        const card = cards[current], kept = card && card.key
+        const mine = isOwn(card) ? card.id : ""
         // Within a word, these keys are for the word.
         const inWord = search.activeFocus && (search.selectedText !== "" || search.cursorPosition < search.length)
         const side = Qt.application.layoutDirection === Qt.RightToLeft ? -1 : 1
@@ -187,11 +260,15 @@ Rectangle {
         else if (event.key === Qt.Key_D && ctrl && mine)
             library.duplicate(mine)
         else if (event.key === Qt.Key_P && ctrl && event.modifiers & Qt.ShiftModifier)
-            printSet((sections.find(s => current >= s.from && current < s.from + s.items.length) || {}).set || "")
+            printSet(card && card.set || "")
         else if (event.key === Qt.Key_P && ctrl)
-            printCards(picked.length ? picked : cardAt(current) ? [cardAt(current)] : [])
-        else if ((event.key === Qt.Key_Space && ctrl || event.key === Qt.Key_Insert) && cardAt(current))
-            flip(cardAt(current))
+            printCards(picked.length ? picked : kept ? [card] : [])
+        else if ((event.key === Qt.Key_Space && ctrl || event.key === Qt.Key_Insert) && kept)
+            flip(card)
+        else if (event.key === Qt.Key_B && ctrl && kept)
+            like(card, true)
+        else if (event.key === Qt.Key_F2 && mine)
+            rename(current)
         else if (event.key === Qt.Key_Z && ctrl && library.canRestore && !search.text)
             library.restore()
         else
@@ -207,10 +284,10 @@ Rectangle {
         property int place
         property var info
         property string picture
-        property bool own: false
         property bool gone: false
+        readonly property bool own: page.isOwn(info)
         readonly property bool chosen: page.current === place
-        readonly property bool taken: !gone && page.picks.includes(page.keyOf(info))
+        readonly property bool taken: !gone && page.picks.includes(info.key)
         onChosenChanged: if (chosen && page.visible) page.reveal(card)
         width: page.cardWidth
         height: Math.round(width * 0.56) + 34
@@ -279,7 +356,25 @@ Rectangle {
             anchors.top: frame.bottom
             anchors.topMargin: 6
             width: parent.width
+            height: 24
+            spacing: 4
             Txt { Layout.fillWidth: true; text: card.info.name || qsTr("Untitled"); elide: Text.ElideRight; font.pixelSize: 12 }
+            Btn { objectName: "renameCard"; visible: card.own && hover.hovered; quiet: true; implicitHeight: 24; glyph: "pencil"; glyphSize: 13; hint: qsTr("Rename"); keys: "F2"; focusPolicy: Qt.NoFocus; onClicked: page.rename(card.place) }
+            Btn {
+                objectName: "likeCard"
+                visible: !card.gone && (hover.hovered || !!card.info.favorite)
+                quiet: true
+                checked: !!card.info.favorite
+                implicitHeight: 24
+                glyph: "star"
+                glyphSize: 13
+                hint: checked ? qsTr("Remove from favorites") : qsTr("Add to favorites")
+                keys: "Ctrl+B"
+                focusPolicy: Qt.NoFocus
+                onClicked: page.like(card.info, false)
+                // Only the star has a color, or a page of favorites is a page of boxes.
+                background: Rectangle { radius: Ui.corner; color: parent.hovered ? Ui.hover : "transparent" }
+            }
             Txt { text: card.info.length + "×" + card.info.width; color: Ui.dim; font.pixelSize: Ui.small }
         }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
@@ -315,23 +410,36 @@ Rectangle {
             Btn { primary: true; glyph: "plus"; text: qsTr("New label"); onClicked: { library.save(); editor.newLabel(); page.closed() } }
             Btn { quiet: true; glyph: "x"; hint: qsTr("Close"); keys: "Esc"; onClicked: page.closed() }
         }
-        Flow {
+        RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: 32
             Layout.rightMargin: 32
             Layout.bottomMargin: 14
-            spacing: 6
-            Repeater {
-                model: [{ key: "", text: qsTr("All") }].concat(library.labels.length ? [{ key: page.own, text: qsTr("Your labels") }] : [], page.groups,
-                    library.deleted.length ? [{ key: page.gone, text: qsTr("Recently deleted") }] : [])
-                Chip {
-                    required property int index
-                    required property var modelData
-                    objectName: "libraryGroup" + index
-                    text: modelData.text
-                    checked: page.filter === modelData.key
-                    onClicked: { page.filter = modelData.key; search.forceActiveFocus() }
+            spacing: 12
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: [{ key: "", text: qsTr("All") }].concat(page.hasFavorites ? [{ key: page.liked, text: qsTr("Favorites") }] : [],
+                        library.labels.length ? [{ key: page.own, text: qsTr("Your labels") }] : [], page.groups,
+                        library.deleted.length ? [{ key: page.gone, text: qsTr("Recently deleted") }] : [])
+                    Chip {
+                        required property int index
+                        required property var modelData
+                        objectName: "libraryGroup" + index
+                        text: modelData.text
+                        checked: page.filter === modelData.key
+                        onClicked: { page.filter = modelData.key; search.forceActiveFocus() }
+                    }
                 }
+            }
+            Segments {
+                objectName: "libraryOrder"
+                Layout.alignment: Qt.AlignTop
+                implicitHeight: 26
+                options: [{ value: false, glyph: "clock", hint: qsTr("Newest first") }, { value: true, glyph: "arrow-down-a-z", hint: qsTr("By name") }]
+                value: library.byName
+                onPicked: value => { library.byName = value; page.current = 0; flick.contentY = 0; search.forceActiveFocus() }
             }
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Ui.line }
@@ -352,9 +460,12 @@ Rectangle {
                 width: parent.width - 64
                 spacing: 12
                 Repeater {
+                    id: groupItems
                     model: page.sections
                     Column {
                         id: section
+                        property alias cardItems: cardItems
+                        function arrange() { cardFlow.forceLayout(); forceLayout() }
                         required property var modelData
                         width: parent.width
                         spacing: 10
@@ -363,6 +474,7 @@ Rectangle {
                             width: parent.width
                             height: 20
                             spacing: 8
+                            Glyph { visible: section.modelData.liked; anchors.verticalCenter: parent.verticalCenter; name: "star"; size: 13; color: Ui.dim }
                             Glyph { visible: section.modelData.gone; anchors.verticalCenter: parent.verticalCenter; name: "trash"; size: 13; color: Ui.dim }
                             Glyph { visible: section.modelData.set !== ""; anchors.verticalCenter: parent.verticalCenter; name: "layers"; size: 13; color: Ui.dim }
                             Txt { width: Math.min(implicitWidth, parent.width - 100); anchors.verticalCenter: parent.verticalCenter; text: section.modelData.title; color: Ui.dim; elide: Text.ElideRight }
@@ -371,16 +483,17 @@ Rectangle {
                             Txt { visible: section.modelData.gone; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Until you empty the trash"); color: Ui.dim; font.pixelSize: Ui.small }
                         }
                         Flow {
+                            id: cardFlow
                             width: parent.width
                             spacing: 16
                             Repeater {
+                                id: cardItems
                                 model: section.modelData.items
                                 Card {
                                     required property int index
                                     required property var modelData
                                     place: section.modelData.from + index
                                     info: modelData
-                                    own: section.modelData.own
                                     gone: section.modelData.gone
                                     picture: own ? "image://etikett/label/" + modelData.id + "?" + modelData.stamp
                                                  : gone ? "image://etikett/deleted/" + encodeURIComponent(modelData.id) + "?" + modelData.stamp
@@ -438,6 +551,30 @@ Rectangle {
             Txt { objectName: "removedText"; Layout.fillWidth: true; text: page.noted ? qsTr("“%1” is in the trash").arg(library.removedName || qsTr("Untitled")) : page.back ? qsTr("“%1” is back in your labels").arg(page.back) : qsTr("Printed"); elide: Text.ElideRight }
             Btn { objectName: "undoDelete"; visible: page.noted; primary: true; glyph: "undo-2"; text: qsTr("Undo"); hint: qsTr("Undo"); keys: "Ctrl+Z"; focusPolicy: Qt.NoFocus; onClicked: library.restore() }
             Btn { quiet: true; glyph: "x"; hint: qsTr("Dismiss"); focusPolicy: Qt.NoFocus; onClicked: { page.noted = false; page.back = ""; page.finished = false } }
+        }
+    }
+
+    // A new name, typed where the old one is. A click anywhere else keeps it.
+    MouseArea {
+        anchors.fill: parent
+        visible: page.renaming !== null
+        hoverEnabled: true
+        onPressed: page.endRename(true)
+        onWheel: {}
+        onWidthChanged: page.endRename(true)
+        onHeightChanged: page.endRename(true)
+        // What the field doesn't use isn't for the cards.
+        Keys.onPressed: event => event.accepted = true
+        Field {
+            id: nameField
+            objectName: "cardName"
+            height: 28
+            font.pixelSize: 12
+            maximumLength: 80
+            Accessible.name: qsTr("Name")
+            onAccepted: page.endRename(true)
+            Keys.onEscapePressed: page.endRename(false)
+            Keys.onTabPressed: page.endRename(true)
         }
     }
 }

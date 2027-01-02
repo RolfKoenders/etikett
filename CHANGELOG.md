@@ -7,6 +7,7 @@
 - Paste a list and get a label for each line, without a row of names above it. In the terminal: `etikett print --list spices.txt`.
 - Find symbols in Dutch too: "koffie", "kabel" and "kerstmis" show what you mean, in the window and with `etikett symbols`. English words keep working.
 - Print from the library without opening a label: one, the ones you select, or a whole set. When they need different paper, it says so first and prints them one roll at a time.
+- Keep order in the library: favorite labels and templates come first, sort by date or by name, and rename a label without opening it.
 - Endless paper is no longer offered, until it is tried on the printer. After a print the printer looks for a gap, and would feed about 30 cm. A label that already has it still opens, and says why it can't be printed.
 - The labels for spice jars fit with a wide font too, such as DejaVu Sans. Their letters are a little smaller.
 - The symbol group Tools no longer shows a hazelnut between the bolts.

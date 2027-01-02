@@ -1,5 +1,7 @@
 #include "library.h"
 
+#include <QCoreApplication>
+
 // The templates. Drawn for 14 mm paper, inside y 12 to 100 and from x 16 to 16
 // dots before the end: 224 on a 30 mm label, 304 on 40 mm and 384 on 50 mm.
 
@@ -104,7 +106,8 @@ Label smallFlag(const QString &words, const QString &note) {
 
 } // namespace
 
-QVector<Library::Starter> Library::starters() {
+QVector<Library::Starter> Library::starters(bool translated) {
+    const auto tr = [translated](const char *words) { return translated ? QCoreApplication::translate("Library", words) : QString::fromUtf8(words); };
     const QString basics = tr("Basics"), kitchen = tr("Kitchen"), storage = tr("Storage"), cables = tr("Cables"), computers = tr("Computers"), devices = tr("Devices"), workshop = tr("Workshop"),
                   office = tr("Office"), codes = tr("Codes"), warnings = tr("Warnings"), living = tr("Plants and pets"), people = tr("People");
     const QRect all(kLeft, kTop, kWide, kHigh);
@@ -253,12 +256,23 @@ QVector<Library::Starter> Library::starters() {
 QVariantList Library::templates() const {
     QVariantList list;
     for (const Kept &kept : m_sets)
-        for (int i = 0; i < kept.set.labels.size(); ++i)
-            list << QVariantMap{{"index", i}, {"group", kept.set.name}, {"name", kept.set.labels[i].name},
+        for (int i = 0; i < kept.set.labels.size(); ++i) {
+            const QString key = "set/" + kept.id + '/' + QString::number(i);
+            list << QVariantMap{{"index", i}, {"key", key}, {"favorite", m_favorites.contains(key)}, {"group", kept.set.name}, {"name", kept.set.labels[i].name},
                                 {"length", kept.set.labels[i].length}, {"width", kept.set.labels[i].width}, {"set", kept.id}, {"stamp", kept.stamp}};
+        }
+    // A favorite stays one in another language, and when templates are added before it. No two have one name.
+    static const QStringList keys = [] {
+        QStringList keys;
+        for (const Starter &starter : starters(false))
+            keys << "template/" + starter.name;
+        return keys;
+    }();
     int index = 0;
-    for (const Starter &starter : starters())
-        list << QVariantMap{{"index", index++}, {"group", starter.group}, {"name", starter.name},
+    for (const Starter &starter : starters()) {
+        const QString &key = keys[index];
+        list << QVariantMap{{"index", index++}, {"key", key}, {"favorite", m_favorites.contains(key)}, {"group", starter.group}, {"name", starter.name},
                             {"length", starter.label.length}, {"width", starter.label.width}};
+    }
     return list;
 }
