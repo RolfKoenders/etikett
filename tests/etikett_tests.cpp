@@ -1647,6 +1647,107 @@ private slots:
         QVERIFY(problems.first().startsWith("small: "));
     }
 
+    void theLibraryRenamesWithoutOpening() {
+        QTemporaryDir dir;
+        Editor editor;
+        Library library(&editor, dir.path());
+        for (const char *text : {"Soup", "Beans", "Rice"}) {
+            editor.newLabel();
+            editor.add("text", {{"text", text}});
+            library.save();
+            QTest::qWait(15); // a time of its own, to be sorted by
+        }
+        const auto names = [&] {
+            QStringList names;
+            for (const QVariant &label : library.labels())
+                names << label.toMap()["name"].toString();
+            return names;
+        };
+        QCOMPARE(names(), (QStringList{"Rice", "Beans", "Soup"}));
+        const QString rice = editor.labelId(), soup = library.find("Soup");
+        library.rename(soup, " Tomato  soup ");
+        QCOMPARE(names(), (QStringList{"Rice", "Beans", "Tomato soup"}));
+        QCOMPARE(Label::fromFile(library.pathOf(soup)).name, QString("Tomato soup"));
+        QCOMPARE(editor.labelId(), rice);
+        // Without one, it is called after what is on it.
+        library.rename(soup, "");
+        QCOMPARE(names().last(), QString("Soup"));
+        QVERIFY(!Label::fromFile(library.pathOf(soup)).named);
+        // The open one, with a change that wasn't saved yet.
+        editor.setTint("pink");
+        library.rename(rice, "Basmati");
+        QCOMPARE(editor.name(), QString("Basmati"));
+        const Label saved = Label::fromFile(library.pathOf(rice));
+        QVERIFY(saved.name == "Basmati" && saved.tint == "pink");
+        QCOMPARE(library.error(), QString());
+        library.rename("gone", "Anything");
+        QVERIFY(!library.error().isEmpty());
+        QCOMPARE(library.labels().size(), 3);
+    }
+
+    void favoritesAndOrderAreKept() {
+        QTemporaryDir dir;
+        LabelSet set{"Jars", {}};
+        for (const char *name : {"Box 10", "box 2", "Apple"}) {
+            Label label = labelWith({{{"type", "text"}, {"text", name}}});
+            label.name = name;
+            label.named = true;
+            set.labels << label;
+        }
+        const auto keyOf = [](const QVariantList &cards, const QString &name) {
+            for (const QVariant &card : cards)
+                if (card.toMap()["name"] == name)
+                    return card.toMap()["key"].toString();
+            return QString();
+        };
+        const auto favorites = [](const Library &library) {
+            QStringList names;
+            for (const QVariant &card : library.labels() + library.templates())
+                if (card.toMap()["favorite"].toBool())
+                    names << card.toMap()["name"].toString();
+            return names;
+        };
+        {
+            Editor editor;
+            Library library(&editor, dir.path());
+            editor.add("text", {{"text", "Soup"}});
+            library.save();
+            library.addSet(set);
+            QStringList sorted;
+            for (const QVariant &card : library.sorted(library.templates().mid(0, 3)))
+                sorted << card.toMap()["name"].toString();
+            QCOMPARE(sorted, (QStringList{"Apple", "box 2", "Box 10"}));
+            QVERIFY(!library.byName() && favorites(library).isEmpty());
+            library.setByName(true);
+            library.setFavorite(keyOf(library.labels(), "Soup"), true);
+            library.setFavorite(keyOf(library.templates(), "box 2"), true);
+            library.setFavorite(keyOf(library.templates(), "Coffee"), true);
+            library.setFavorite(keyOf(library.templates(), "Fragile"), true);
+            library.setFavorite(keyOf(library.templates(), "Fragile"), false);
+            QCOMPARE(favorites(library), (QStringList{"Soup", "box 2", "Coffee"}));
+            // Deleted and taken back, it is still one.
+            library.remove(library.find("Soup"));
+            QCOMPARE(favorites(library).size(), 2);
+            library.restore();
+            QCOMPARE(favorites(library).size(), 3);
+        }
+        // Another day, in another language.
+        QTemporaryDir config;
+        QFile language(config.filePath("language"));
+        QVERIFY(language.open(QIODevice::WriteOnly) && language.write("nl") == 2);
+        language.close();
+        Translator translator(language.fileName());
+        QCoreApplication::installTranslator(&translator);
+        Editor editor;
+        Library library(&editor, dir.path());
+        const QStringList there = favorites(library);
+        QCoreApplication::removeTranslator(&translator);
+        QCOMPARE(there.size(), 3);
+        QCOMPARE(there.last(), translator.translate("Library", "Coffee"));
+        QVERIFY(there.last() != "Coffee");
+        QVERIFY(library.byName());
+    }
+
     void openingAFileTwiceMakesOneCopy() {
         QTemporaryDir dir, elsewhere;
         Editor editor;
@@ -2238,6 +2339,148 @@ private slots:
         QCOMPARE(focus()->property("selectedText").toString(), QString("Soup"));
         w.press(Qt::Key_Return);
         QCOMPARE(focus()->property("selectedText").toString(), QString("{date:d MMM yyyy}"));
+        QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
+    }
+
+    void theLibraryIsPutInOrder() {
+        Window w;
+        QVERIFY(w.window);
+        for (const char *text : {"Box 10", "Box 2", "Apples"}) {
+            w.app.editor.newLabel();
+            w.app.editor.add("text", {{"text", text}});
+            w.app.library.save();
+            QTest::qWait(15);
+        }
+        auto *root = w.window->contentItem();
+        QQuickItem *page = item(root, "libraryPage");
+        const auto middle = [](QQuickItem *i) { return i->mapToScene({i->width() / 2, i->height() / 2}).toPoint(); };
+        const auto click = [&](QQuickItem *i) { QTest::mouseClick(w.window, Qt::LeftButton, {}, middle(i)); };
+        const auto names = [&](int count) {
+            QStringList names;
+            for (const QVariant &card : page->property("cards").toList().mid(0, count))
+                names << card.toMap()["name"].toString();
+            return names;
+        };
+        const auto current = [&] { return page->property("cards").toList().value(page->property("current").toInt()).toMap()["name"].toString(); };
+        const auto sections = [&] { return page->property("sections").toList(); };
+        w.press(Qt::Key_O);
+        QTRY_VERIFY(page->isVisible());
+        QTest::qWait(300);
+        QCOMPARE(names(3), (QStringList{"Apples", "Box 2", "Box 10"}));
+        w.app.library.rename(w.app.library.find("Apples"), "Cherries");
+        QCOMPARE(names(3), (QStringList{"Cherries", "Box 2", "Box 10"}));
+        QQuickItem *order = item(page, "libraryOrder");
+        QTest::mouseClick(w.window, Qt::LeftButton, {}, order->mapToScene({order->width() - 12, order->height() / 2}).toPoint());
+        QVERIFY(w.app.library.byName());
+        QCOMPARE(names(3), (QStringList{"Box 2", "Box 10", "Cherries"}));
+
+        // A favorite goes to the front, and stays the current one.
+        w.press(Qt::Key_Right);
+        w.press(Qt::Key_B, Qt::ControlModifier);
+        QCOMPARE(names(3), (QStringList{"Box 10", "Box 2", "Cherries"}));
+        QCOMPARE(current(), QString("Box 10"));
+        QCOMPARE(sections().first().toMap()["items"].toList().size(), 1);
+        // A template too. All that is there, once.
+        const int all = page->property("count").toInt();
+        w.type("fragile");
+        w.press(Qt::Key_B, Qt::ControlModifier);
+        for (int i = 0; i < 7; ++i)
+            w.press(Qt::Key_Backspace);
+        QCOMPARE(page->property("count").toInt(), all);
+        QCOMPARE(page->property("cards").toList().size(), all);
+        QCOMPARE(names(3), (QStringList{"Box 10", "Fragile", "Box 2"}));
+        QTest::qWait(300);
+        w.shot("library-favorites");
+        click(item(page, "libraryGroup1"));
+        QCOMPARE(page->property("filter").toString(), QString("+"));
+        QCOMPARE(page->property("count").toInt(), 2);
+        // Its own group has it in front.
+        page->setProperty("filter", "*");
+        QCOMPARE(names(3), (QStringList{"Box 10", "Box 2", "Cherries"}));
+        QCOMPARE(sections().size(), 1);
+
+        // Another name, typed on the card.
+        page->setProperty("filter", "");
+        QTest::qWait(100);
+        w.press(Qt::Key_F2);
+        QQuickItem *field = item(page, "cardName");
+        QVERIFY(field->isVisible() && field->hasActiveFocus());
+        QCOMPARE(field->property("text").toString(), QString("Box 10"));
+        w.type("zebra");
+        // These keys are not for the cards.
+        w.press(Qt::Key_Delete);
+        w.press(Qt::Key_Down);
+        QTest::qWait(200);
+        w.shot("library-rename");
+        w.press(Qt::Key_Return);
+        QVERIFY(!field->isVisible() && page->isVisible());
+        QCOMPARE(w.app.library.labels().size(), 3);
+        QCOMPARE(current(), QString("zebra"));
+        QCOMPARE(names(2), (QStringList{"Fragile", "zebra"}));
+        // Escape leaves the name as it was, and the page open.
+        w.press(Qt::Key_F2);
+        w.type("oops");
+        w.press(Qt::Key_Escape);
+        QVERIFY(!field->isVisible() && page->isVisible());
+        QCOMPARE(current(), QString("zebra"));
+        // A name nobody touched keeps following what is on the label.
+        page->setProperty("current", 2);
+        QCOMPARE(current(), QString("Box 2"));
+        w.press(Qt::Key_F2);
+        w.press(Qt::Key_Return);
+        QVERIFY(!Label::fromFile(w.app.library.pathOf(w.app.library.find("Box 2"))).named);
+        // With the mouse: the pencil, and a click elsewhere that opens nothing.
+        const QString open = w.app.editor.labelId();
+        page->setProperty("filter", "*");
+        QTest::qWait(200);
+        QQuickItem *pencil = item(page, "renameCard");
+        QTest::mouseMove(w.window, middle(pencil->parentItem()));
+        QTRY_VERIFY(pencil->isVisible());
+        QTest::qWait(200);
+        w.shot("library-hover");
+        click(pencil);
+        QVERIFY(field->isVisible());
+        w.type("yak");
+        QTest::qWait(600); // not a double click
+        QTest::mouseClick(w.window, Qt::LeftButton, {}, {w.window->width() / 2, w.window->height() - 40});
+        QVERIFY(!field->isVisible() && page->isVisible());
+        QVERIFY(!w.app.library.find("yak").isEmpty());
+        QCOMPARE(w.app.editor.labelId(), open);
+
+        // Far down, a click on a star leaves the page where it is.
+        page->setProperty("filter", "");
+        QTest::qWait(100);
+        QQuickItem *cards = item(page, "libraryCards");
+        cards->setProperty("contentY", 1500);
+        QTest::qWait(300);
+        std::function<QQuickItem *(QQuickItem *)> inView = [&](QQuickItem *from) -> QQuickItem * {
+            const double y = from->mapToItem(cards, {0, 0}).y();
+            if (from->objectName() == "likeCard" && y > 200 && y < cards->height() - 50)
+                return from;
+            for (QQuickItem *child : from->childItems())
+                if (QQuickItem *found = inView(child))
+                    return found;
+            return nullptr;
+        };
+        QQuickItem *star = inView(page);
+        QVERIFY(star);
+        QTest::mouseMove(w.window, middle(star->parentItem()));
+        QTRY_VERIFY(star->isVisible());
+        QTest::qWait(100);
+        click(star);
+        QTest::qWait(300);
+        w.shot("library-star");
+        QCOMPARE(sections().first().toMap()["items"].toList().size(), 3);
+        QVERIFY2(qAbs(cards->property("contentY").toDouble() - 1500) < 250, qPrintable(cards->property("contentY").toString()));
+        QCOMPARE(current(), QString("Fragile"));
+        // Without any favorites left, nothing speaks of them.
+        page->setProperty("filter", "+");
+        for (int i = 0; i < 3; ++i) {
+            page->setProperty("current", 0);
+            w.press(Qt::Key_B, Qt::ControlModifier);
+        }
+        QCOMPARE(page->property("filter").toString(), QString());
+        QCOMPARE(sections().first().toMap()["title"].toString(), QString("Your labels"));
         QVERIFY2(w.warnings.isEmpty(), qPrintable(w.warnings.join('\n')));
     }
 

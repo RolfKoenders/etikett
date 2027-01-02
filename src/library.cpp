@@ -3,6 +3,7 @@
 #include "editor.h"
 #include "render.h"
 
+#include <QCollator>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -15,7 +16,8 @@
 #include <QUuid>
 
 Library::Library(Editor *editor, const QString &directory, QObject *parent)
-    : QObject(parent), m_editor(editor), m_directory(directory.isEmpty() ? defaultDirectory() : directory) {
+    : QObject(parent), m_editor(editor), m_directory(directory.isEmpty() ? defaultDirectory() : directory),
+      m_favorites(QSettings().value("favorites").toStringList()), m_byName(QSettings().value("library/byName").toBool()) {
     QDir().mkpath(m_directory);
     m_save.setSingleShot(true);
     m_save.setInterval(500);
@@ -56,15 +58,18 @@ void Library::refresh() {
     for (const QFileInfo &file : QDir(m_directory).entryInfoList({"*.etikett"}, QDir::Files, QDir::Time)) {
         const QString id = file.completeBaseName();
         const qint64 stamp = file.lastModified().toMSecsSinceEpoch();
-        if (known.value(id)["stamp"].toLongLong() == stamp) {
-            labels << known[id];
-            continue;
+        const QString key = "label/" + id;
+        QVariantMap card = known.value(id);
+        if (card["stamp"].toLongLong() != stamp) {
+            QString error;
+            const Label label = Label::fromFile(file.filePath(), &error);
+            if (!error.isEmpty())
+                continue;
+            card = {{"id", id}, {"key", key}, {"name", label.name}, {"length", label.length}, {"width", label.width},
+                    {"changed", file.lastModified()}, {"stamp", stamp}, {"password", label.hasPassword()}, {"rows", label.rows.size()}};
         }
-        QString error;
-        const Label label = Label::fromFile(file.filePath(), &error);
-        if (error.isEmpty())
-            labels << QVariantMap{{"id", id}, {"name", label.name}, {"length", label.length}, {"width", label.width},
-                                  {"changed", file.lastModified()}, {"stamp", stamp}, {"password", label.hasPassword()}, {"rows", label.rows.size()}};
+        card["favorite"] = m_favorites.contains(key);
+        labels << card;
     }
     refreshSets();
     if (refreshDeleted() || labels != m_labels) {
@@ -365,6 +370,61 @@ void Library::duplicate(const QString &id) {
     }
     setError(error);
     refresh();
+}
+
+void Library::rename(const QString &id, const QString &name) {
+    save();
+    const QString path = pathOf(id), wanted = name.simplified();
+    QString error;
+    Label label = Label::fromFile(path, &error);
+    if (error.isEmpty() && label.name != wanted) {
+        const QDateTime changed = QFileInfo(path).lastModified();
+        if (m_editor && m_editor->labelId() == id) {
+            m_editor->setName(wanted);
+            save();
+        } else {
+            label.named = !wanted.isEmpty();
+            label.name = wanted;
+            label.saveTo(path, &error);
+        }
+        // Another name is no reason to go to the front. The moment later tells it apart.
+        QFile file(path);
+        if (error.isEmpty() && file.open(QIODevice::ReadWrite))
+            file.setFileTime(changed.addMSecs(1), QFileDevice::FileModificationTime);
+    }
+    setError(error);
+    refresh();
+}
+
+void Library::setFavorite(const QString &key, bool favorite) {
+    m_favorites.removeAll(key);
+    if (favorite)
+        m_favorites << key;
+    QSettings().setValue("favorites", m_favorites);
+    if (key.startsWith("label/"))
+        refresh();
+    else
+        emit templatesChanged();
+}
+
+void Library::setByName(bool byName) {
+    if (byName == m_byName)
+        return;
+    m_byName = byName;
+    QSettings().setValue("library/byName", byName);
+    emit byNameChanged();
+}
+
+QVariantList Library::sorted(QVariantList cards) const {
+    QCollator order;
+    order.setNumericMode(true);
+    order.setCaseSensitivity(Qt::CaseInsensitive);
+    const auto name = [](const QVariant &card) {
+        const QString name = card.toMap()["name"].toString();
+        return name.isEmpty() ? tr("Untitled") : name;
+    };
+    std::stable_sort(cards.begin(), cards.end(), [&](const QVariant &a, const QVariant &b) { return order.compare(name(a), name(b)) < 0; });
+    return cards;
 }
 
 QVector<Label> Library::labelsOf(const QVariantList &cards) const {

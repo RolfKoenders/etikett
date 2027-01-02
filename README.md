@@ -58,6 +58,7 @@ It is also in [OmaStore](https://github.com/KitsuneForgering/OmaStore), as `Rolf
 | `T` `C` `Y` `I` | Text, QR code, symbol, picture |
 | `O` | Library and templates |
 | `Ctrl+Space` `Ctrl+P` | In the library: select a label, and print what is selected |
+| `Ctrl+B` `F2` | In the library: make a label or template a favorite, and rename a label |
 | `Space` `Enter` | Print |
 | `P` | Printer, and a test label to line up the print |
 | `?` | All the others |
